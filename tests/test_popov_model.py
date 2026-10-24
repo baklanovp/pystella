@@ -1,6 +1,11 @@
+import sys, os
+
 import numpy as np
 import unittest
 import matplotlib.pyplot as plt
+
+ROOT_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT_DIRECTORY)
 
 from pystella.fit.fit_mcmc import FitMCMC
 from pystella.model.popov import Popov
@@ -91,3 +96,7 @@ class TestPopovModel(unittest.TestCase):
         lcp.lc_plot(lc_o, ax, is_line=False)
         # sn1999em.plot_ubv(ax, path=sn1999em.sn_path, jd_shift=-tshift, mshift=dm)
         plt.show()
+
+
+if __name__ == '__main__':
+    unittest.main()

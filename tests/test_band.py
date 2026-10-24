@@ -1,5 +1,11 @@
+import os
+import sys
 import unittest
 import numpy as np
+
+ROOT_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT_DIRECTORY)
+
 import pystella.rf.band as band
 from pystella.rf.rad_func import Flux2MagAB, MagAB2Flux
 from pystella.util.phys_var import phys
