@@ -173,7 +173,7 @@ def get_parser():
                         type=str,
                         default=0,
                         dest="ylim",
-                        help="Y-limits for iach fit-plot.  Default: None (auto). "
+                        help="Y-limits for each fit-plot.  Default: None (auto). "
                              r"Use as --ylim '\-15:\-19.9' "
                         )
     parser.add_argument('--curve-tt',
@@ -307,7 +307,7 @@ def plot_curves_vel(curves_o, vels_o, res_models, res_sorted, vels_m, **kwargs):
         tshift_best = v.tshift
         axUbv.text(0.99, 0.94, k, horizontalalignment='right', transform=axUbv.transAxes)
         axUbv.text(0.98, 0.85, "dt={:.2f}".format(tshift_best), horizontalalignment='right', transform=axUbv.transAxes)
-        axUbv.text(0.01, 0.05, "$\chi^2: {:.2f}$".format(v.measure), horizontalalignment='left',
+        axUbv.text(0.01, 0.05, r"$\chi^2: {:.2f}$".format(v.measure), horizontalalignment='left',
                    transform=axUbv.transAxes,
                    bbox=dict(facecolor='green', alpha=0.3))
 
@@ -736,7 +736,7 @@ def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, *
         plt.show()
 
 
-def fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim, is_fit_sigmas, is_spline=False):
+def fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim):
     distance = args.distance  # pc
     z = args.redshift
     # Set distance and redshift
@@ -756,13 +756,12 @@ def fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim, is_fit_sig
         curves_m = mdl.curves(bnames, z=z, distance=distance, ebv=args.color_excess,
                               t_beg=tlim[0], t_end=tlim[1], t_diff=t_diff)
 
-    fit_result, res, dum = fitter.best_curves(curves_m, curves_o, dt0=0.,
-                                              is_fit_sigmas=is_fit_sigmas, is_spline=is_spline)
+    fit_result, res, dum = fitter.best_curves(curves_m, curves_o, **vars(args))
 
     return curves_m, fit_result, res
 
 
-def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim, is_sigma, is_spline=False, vnorm=1e8, dt0=0):
+def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim, vnorm=1e8):
     distance = args.distance  # pc
     z = args.redshift
     # Set distance and redshift
@@ -826,7 +825,7 @@ def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim
             logger.debug(f'Nweight= {Nweight}: {key} | {vel_m.Length=} | {vel_o.Length=}')
     
     # fit
-    res = fitter.fit_tss(tss_m, tss_o, dt0=dt0)
+    res = fitter.fit_tss(tss_m, tss_o, dt0=args.dt0)
 
     return curves_m, res, vel_m
 
@@ -938,7 +937,6 @@ def main():
         bnames = [bn for bn in curves_o.BandNames if ps.band.is_exist(bn)]
 
     # Set distance and redshift
-    is_sigma = args.is_fit_sigmas
     z = args.redshift
     t_diff = args.t_diff
     if args.distance is not None:
@@ -951,7 +949,7 @@ def main():
             distance = ps.cosmology_D_by_z(z) * 1e6
             logger.info("Fit magnitudes on z={0:F} with cosmology D(z)={1:E} pc".format(z, distance))
         args.distance = distance
-    if is_sigma:
+    if args.is_fit_sigmas:
         logger.info("Fit magnitudes with model uncertainties.")
 
     logger.info("Color excess E(B-V) ={:f}".format(args.color_excess))
@@ -980,6 +978,7 @@ def main():
     # The filter results by tshift
     if args.dtshift:
         dtshift = ps.str2interval(args.dtshift, llim=float("-inf"), rlim=float('inf'))
+        args.dt_limits = dtshift
     else:
         dtshift = (float("-inf"), float("inf"))
 
@@ -995,10 +994,9 @@ def main():
             else:
                 logger.info("Fitting for model %s %s, dt0= %f" % (path, name, args.dt0))
         if vels_o is None:
-            curves_m, res, res_full = fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim, is_sigma)
+            curves_m, res, res_full = fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim)
         else:
-            curves_m, res, vel_m = fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path,
-                                               t_diff, tlim, is_sigma, dt0=args.dt0)
+            curves_m, res, vel_m = fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path,t_diff, tlim)
             vels_m[name] = vel_m
 
         logger.info("{}: time shift  = {:.2f}+/-{:.4f} Measure: {:.4f} {}".
@@ -1013,14 +1011,13 @@ def main():
             with futures.ProcessPoolExecutor(max_workers=args.nodes) as executor:
                 if vels_o is None:
                     future_to_name = {
-                        executor.submit(fit_mfl, args, curves_o, bnames, fitter, n, path, t_diff, tlim,
-                                        is_sigma, is_spline=args.is_spline):
+                        executor.submit(fit_mfl, args, curves_o, bnames, fitter, n, path, t_diff, tlim):
                             n for n in names
                     }
                 else:
                     future_to_name = {
                         executor.submit(fit_mfl_vel, args, curves_o, vels_o, bnames, fitter,
-                                        n, path, t_diff, tlim, is_sigma, is_spline=args.is_spline):
+                                        n, path, t_diff, tlim):
                             n for n in names
                     }
 
@@ -1046,13 +1043,11 @@ def main():
                     sys.stdout.flush()
 
                 if vels_o is None:
-                    curves_m, res, res_full = fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim,
-                                                      is_sigma, is_spline=args.is_spline)
+                    curves_m, res, res_full = fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim)
+                    # , is_spline=args.is_spline)
                 else:
                     try:
-                        curves_m, res, vel_m = fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path,
-                                                        t_diff, tlim, is_sigma,
-                                                        is_spline=args.is_spline, dt0=args.dt0)
+                        curves_m, res, vel_m = fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim)
                     except ps.vel.VelocityException as ex:
                         logger.warning(f'Failed for {name} Ex: ')
                         logger.debug(ex)
@@ -1064,7 +1059,7 @@ def main():
         # select with dtshift
         res_chi_sel = {}
         for k, v in res_chi.items():
-            if dtshift[0] < v.tshift < dtshift[1]:
+            if dtshift[0] <= v.tshift <= dtshift[1]:
                 res_chi_sel[k] = v
         res_chi = res_chi_sel
         # sort with measure
