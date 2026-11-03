@@ -10,6 +10,7 @@
 # sudo apt install libpng-dev libfreetype6-dev
 
 # general
+rich
 
 # seaborn
 numpy>=1.18.1

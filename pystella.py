@@ -1,8 +1,9 @@
-#!/usr/bin/env -S uv run --script
-# #!/usr/bin/env python3
+#!/usr/bin/env python3
+# #!/usr/bin/env -S uv run --script
 # #!/usr/bin/python3
 
 import os
+import sys
 import readline
 import subprocess
 import multiprocessing as mp
@@ -31,8 +32,11 @@ class HistConsole(Cmd):
         return fname
 
     def preloop(self):
-        if readline and os.path.exists(self.hfile):
-            readline.read_history_file(self.hfile)
+        if readline and os.path.exists(self.hfile) and os.path.getsize(self.hfile) > 0:
+            try:
+                readline.read_history_file(self.hfile)
+            except OSError:
+                pass
 
     def postloop(self):
         if readline:
@@ -402,12 +406,27 @@ class MyPrompt(HistConsole):
         embed(banner1="Hit Ctrl-D to exit interpreter and continue pystella",
               exit_msg="Back in pystella, moving along...")
 
+class Color:
+    RED = '\033[31m'
+    GREEN = '\033[32m'
+    YELLOW = '\033[33m'
+    BLUE = '\033[34m'
+    MAG = '\033[35m'
+    RESET = '\033[0m'  # Обязательно для сброса цвета
+
 
 if __name__ == '__main__':
     # mp.set_start_method('spawn')
+    from rich.console import Console
+    console = Console()
+    with console.capture() as capture:
+        console.print("[bold green]pystella[/] [magenta]>[/]", end="")
+    ansi_prompt = capture.get()
 
     prompt = MyPrompt()
-    prompt.prompt = '\x01\u001b[35m\x02' + 'pystella>' + '\x01\u001b[0m\x02'
+    prompt.prompt = f"\x01{ansi_prompt}\x02 "
+    # prompt.prompt = f'\x01{Color.MAG}\x02pystella>\x01{Color.RESET}\x02'
+    # prompt.prompt = '\x01\u001b[35m\x02' + 'pystella>' + '\x01\u001b\033[0m\x02'
     # prompt.prompt = '\x1b[1;35;47m' + 'pystella>' + '\x1b[0m'
     # prompt.prompt = "pystella>"
     prompt.cmdloop('Let''s study a supernova ... \n type "help" for help ')

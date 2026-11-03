@@ -69,3 +69,11 @@ test_mags_UBVRI.txt
 emacs.desktop
 lock
 tests/data/stella/neR600M23Ni005E20.h5
+
+# Stella
+.pystella_history
+*.swd
+*.ph
+*.h5
+*.hyd
+*.abn
