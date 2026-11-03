@@ -2,6 +2,11 @@
 __pycache__/
 *.py[cod]
 build/
+wheels/
+
+# Virtual environments
+.venv
+uv.lock
 
 # C extensions
 *.so

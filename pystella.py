@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# #!/usr/bin/env python3
 # #!/usr/bin/python3
 
 import os

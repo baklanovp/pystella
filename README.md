@@ -57,7 +57,7 @@ Keep this in mind if you want to use it in your research.
   - g => gSdss      r => rSdss      i => iSdss      u => uSdss      z => zSdss   
   - J => massJ      H => massH      K => massK  
 
-### Run
+## Run
 
 Run script for all *.ph-files in the DIR:
 ```shell
@@ -66,14 +66,30 @@ Run script for all *.ph-files in the DIR:
 also the same could be done with key '-p' without model's name. 
 
 
-#### Install:
+## Install:
 
 ```bash
  git clone https://github.com/baklanovp/pystella.git
  cd pystella
 ```
 
-Create conda environment:
+### Create uv:
+
+Install uv:
+
+```shell
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Run:
+```shell
+uv run ~/Sn/Release/python/pystella/pystella.py
+```
+
+
+
+
+### Create conda environment:
 ```shell
 conda env create -f environment.yml
 conda activate nb
