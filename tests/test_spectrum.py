@@ -1,9 +1,9 @@
-import numpy as np
 import unittest
 
+import numpy as np
+
 import pystella.rf.rad_func as rf
-import pystella.rf.spectrum as spectrum
-from pystella.util.phys_var import phys
+from pystella.rf import spectrum
 
 __author__ = 'bakl'
 
@@ -31,8 +31,8 @@ class TestSpectrum(unittest.TestCase):
         sp = spectrum.SpectrumDilutePlanck(freq, Tcolor, W, 'test')
 
         Tbb, zeta = sp.T_color_zeta()
-        self.assertAlmostEqual(Tcolor, Tbb, 5, "Init Tcolor={:.2f} should be as Tbb={:.2f}.".format(Tcolor, Tbb))
-        self.assertAlmostEqual(W, zeta, 5, "Init W={:.2f} should be as zeta={:.2f}.".format(W, zeta))
+        self.assertAlmostEqual(Tcolor, Tbb, 5, f"Init Tcolor={Tcolor:.2f} should be as Tbb={Tbb:.2f}.")
+        self.assertAlmostEqual(W, zeta, 5, f"Init W={W:.2f} should be as zeta={zeta:.2f}.")
 
 
 def main():

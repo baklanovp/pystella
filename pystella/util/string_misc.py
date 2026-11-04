@@ -30,9 +30,9 @@ def cache_save(tbl, fname):
     names = tbl.dtype.names
     with open(fname, 'wb') as f:
         writer = csv.writer(f, delimiter='\t')
-        writer.writerow(['{:^8s}'.format(x) for x in names])
+        writer.writerow([f'{x:^8s}' for x in names])
         for i, (row) in enumerate(zip(*[tbl[k] for k in names])):
-            writer.writerow(['{:8.3f}'.format(x) for x in row])
+            writer.writerow([f'{x:8.3f}' for x in row])
 
 
 def cache_load(fname):
@@ -257,12 +257,12 @@ def np2tex(a, sfx_err='err', sfx_errpm=('errp', 'errm'), fmt='.3f', fmt_err='.4f
                 pass
 
             if math is not None:
-                scol = '{math}{}{math}'.format(scol, math=math)
+                scol = f'{math}{scol}{math}'
 
             if j < len(var_names) - 1:
-                scol += '{sep}'.format(sep=sep)
+                scol += f'{sep}'
 
             srow += scol
 
-        s_res.append('{}{}'.format(srow, str_end))
+        s_res.append(f'{srow}{str_end}')
     return s_res

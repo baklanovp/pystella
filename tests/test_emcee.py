@@ -1,14 +1,13 @@
 import unittest
-from os.path import dirname, abspath, join
+from os.path import abspath, dirname, join
 
-import matplotlib.pyplot as plt
-
-import scipy.optimize as op
-import numpy as np
 import emcee
+import matplotlib.pyplot as plt
+import numpy as np
+import scipy.optimize as op
 
-from pystella.rf import light_curve_func as lcf
 from plugin import sn1999em
+from pystella.rf import light_curve_func as lcf
 
 
 class EmceeTests(unittest.TestCase):
@@ -25,7 +24,7 @@ class EmceeTests(unittest.TestCase):
         for i in range(ndim):
             plt.figure()
             plt.hist(sampler.flatchain[:, i], 100, color="k", histtype="step")
-            plt.title("Dimension {0:d}".format(i))
+            plt.title(f"Dimension {i:d}")
         plt.show()
 
     def test_fit_linear_model(self):

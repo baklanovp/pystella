@@ -1,9 +1,10 @@
-import os
-import numpy as np
 import logging
+import os
 
+import numpy as np
 
 import pystella as ps
+
 # from pystella.model.sn_eve import PreSN
 # from pystella.util.phys_var import phys
 
@@ -17,7 +18,6 @@ try:
 except ImportError:
     logging.debug('matplotlib failed to import', exc_info=True)
     is_matplotlib = False
-    pass
 # logger.setLevel(logging.INFO)
 # logging.basicConfig(stream=sys.stderr, level=logging.DEBUG)
 
@@ -129,7 +129,7 @@ class Mesa:
             line = fn.readline()
         #     print(line)
             ncol = len(line.split())
-            print('Ncol= {}'.format(ncol))
+            print(f'Ncol= {ncol}')
             
             # header1
             header1 = read_head(fn)
@@ -146,14 +146,14 @@ class Mesa:
 
     def el(self, el):
         if not self.is_load:
-            raise Exception("The data has not been loaded. Check and load from {}".format(self._profile_file))
+            raise Exception(f"The data has not been loaded. Check and load from {self._profile_file}")
         if el not in self.profile.dtype.names:
             raise ValueError("There is no such element [%s]." % el)
         return self.profile[el]
 
     def to_presn_stella_el(self, is_mcut=True, chem_lim=1e-15):
         if not self.is_load:
-            raise Exception("The data has not been loaded. Check and load from {}".format(self._profile_file))
+            raise Exception(f"The data has not been loaded. Check and load from {self._profile_file}")
             
         # d = self.profile
         if len(self.profile) <= 0:
@@ -212,14 +212,13 @@ class Mesa:
                 print(f'Set {e} from {s}')
             presn.set_chem(e, val)
 
-        print("{} nzon={}  m_init= {:.2f}  m_tot= {:.2f}  m_core= {:.2f}".
-              format(self.Name, presn.nzon, self.m_init, self.m_tot, self.m_core))
+        print(f"{self.Name} nzon={presn.nzon}  m_init= {self.m_init:.2f}  m_tot= {self.m_tot:.2f}  m_core= {self.m_core:.2f}")
 
         return presn
 
     def to_presn(self, is_mcut=False, chem_lim=1e-15):
         if not self.is_load:
-            raise Exception("The data has not been loaded. Check and load from {}".format(self._profile_file))
+            raise Exception(f"The data has not been loaded. Check and load from {self._profile_file}")
             
         # d = self.profile
         if len(self.profile) <= 0:
@@ -271,8 +270,7 @@ class Mesa:
             print(f'Set {e}')
             presn.set_chem(e, val)
 
-        print("{} nzon={}  m_init= {:.2f}  m_tot= {:.2f}  m_core= {:.2f}".
-              format(self.Name, presn.nzon, self.m_init, self.m_tot, self.m_core))
+        print(f"{self.Name} nzon={presn.nzon}  m_init= {self.m_init:.2f}  m_tot= {self.m_tot:.2f}  m_core= {self.m_core:.2f}")
 
         return presn        
 

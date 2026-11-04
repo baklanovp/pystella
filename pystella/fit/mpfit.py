@@ -406,11 +406,8 @@ Perform Levenberg-Marquardt least-squares minimization, based on MINPACK-1.
    Converted from Numeric to numpy (Sergey Koposov, July 2008)
 """
 
-from os import walk
 import numpy
-import types
 import scipy.linalg.blas  # lib.blas
-
 
 #	 Original FORTRAN documentation
 #	 **********
@@ -2134,7 +2131,7 @@ class mpfit:
             fp = dxnorm - delta
 
             if (numpy.abs(fp) <= 0.1 * delta) or \
-                    ((parl == 0) and (fp <= temp) and (temp < 0)) or \
+                    ((parl == 0) and (fp <= temp < 0)) or \
                     (iter == 10):
                 break
 

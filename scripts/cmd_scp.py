@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
+import argparse
 import os
 import sys
-import argparse
 
 
 # read arguments
@@ -48,16 +48,16 @@ def main():
     print("Number of files: ", len(names))
 
     for i, fname in enumerate(names):
-        cmd = "scp {}.{{swd,tt,ph}} {}".format(os.path.join(args.path_from, fname), args.path_to)
+        cmd = f"scp {os.path.join(args.path_from, fname)}.{{swd,tt,ph}} {args.path_to}"
         print(cmd)
         os.system(cmd)
         fname = os.path.join(args.path_to, fname) + args.ext
         if os.path.isfile(fname):
-            cmd = "ln -s {}".format(fname)
+            cmd = f"ln -s {fname}"
             print(cmd)
             os.system(cmd)
         else:
-            print("no file {}".format(fname))
+            print(f"no file {fname}")
             #        print( subprocess.Popen(cmd, stdout=subprocess.PIPE).stdout.read())
 
                 

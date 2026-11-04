@@ -13,10 +13,11 @@
 #
 #  Modified:  Petr Baklanov
 # _._._._._._._._._._._._._._._._._._._._._.
-import struct
-import numpy as np
 import logging
+import struct
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 # create logger
 logger = logging.getLogger(__name__)
@@ -29,7 +30,7 @@ ch.setFormatter(formatter)
 logger.addHandler(ch)
 
 
-class _flx_record_reader(object):
+class _flx_record_reader:
     """Read a single fortran record of a Stella flx file.
 
     Used by flx_reader.
@@ -103,14 +104,14 @@ class _flx_record_reader(object):
             self.Tcurv[i] = struct.unpack("f", self.fstream.load(4))[0]
             self.Nfrus[i] = struct.unpack("i", self.fstream.load(4))[0]
             self.Flsave[:, i] = np.array(
-                struct.unpack("{:d}d".format(self.Mfreq),
+                struct.unpack(f"{self.Mfreq:d}d",
                               self.fstream.load(8 * self.Mfreq)))
         try:
             assert (self.Nrec == struct.unpack("i", self.fstream.load(4))[0])
         except AssertionError:
             logger.exception(
                 "Mismatch in record length at start and end stamps")
-            raise IOError
+            raise OSError
         logger.info("Record successfully read")
 
         # Time is stored in days
@@ -118,7 +119,7 @@ class _flx_record_reader(object):
         # Units of Flsave not clear
 
 
-class flx_reader(object):
+class flx_reader:
     """Reader for Stella flx binary files
 
     Relies on _flx_record_reader
@@ -160,7 +161,7 @@ class flx_reader(object):
                 else:
                     self.fstream.seek(fpos)
             self.records.append(_flx_record_reader(self.fstream))
-            logger.info("Now at stream position {:d}".format(self.fstream.tell()))
+            logger.info(f"Now at stream position {self.fstream.tell():d}")
 
         self.fstream.close()
 

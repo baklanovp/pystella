@@ -1,6 +1,6 @@
 import re
 import unittest
-from os.path import dirname, abspath, join
+from os.path import abspath, dirname, join
 
 from pystella.model.stella import Stella
 
@@ -74,7 +74,7 @@ class TestStellaRes(unittest.TestCase):
     def test_res_find_block(self):
         time = 99.
         i, (t, start, end) = self.res.find_block(time=time)
-        print("{}: t= {} start= {} end= {}".format(i, t, start, end))
+        print(f"{i}: t= {t} start= {start} end= {end}")
         self.assertGreater(t, time)
 
 

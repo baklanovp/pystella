@@ -3,12 +3,11 @@
 #  Usage example: >>> python3 h5stella.py  stella-model.h5
 #
 
-import os
 import logging
-
-import numpy as np
+import os
 import sys
 
+import numpy as np
 
 logging.basicConfig()
 logger = logging.getLogger(__name__)
@@ -19,7 +18,6 @@ try:
     import h5py
 except ImportError:
     logging.debug('h5py failed to import', exc_info=True)
-    pass
 
 __author__ = 'bakl'
 
@@ -28,7 +26,7 @@ Tools for reading HDF5 Stella's output
 """
 
 
-class H5Stella(object):
+class H5Stella:
     def __init__(self, fname):
         """Load Stella model data from h5.  Required parameters:  filename."""
         self._fname = fname
@@ -44,96 +42,96 @@ class H5Stella(object):
     @property
     def Freqmn(self):
         with h5py.File(self.Fname, "r") as h5f:
-            logging.debug('Freqmn from {}'.format(self.Fname))
+            logging.debug(f'Freqmn from {self.Fname}')
             freqmn = np.array(h5f.get('/parameters/freqmn'))
         return freqmn
 
     @property
     def Fh(self):
-        logging.debug('Fh from {}'.format(self.Fname))
+        logging.debug(f'Fh from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Fh('Fh').fill(h5f)
         return res
 
     @property
     def Fj(self):
-        logging.debug('Fj from {}'.format(self.Fname))
+        logging.debug(f'Fj from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Fj('Fj').fill(h5f)
         return res
 
     @property
     def Tau(self):
-        logging.debug('Tau from {}'.format(self.Fname))
+        logging.debug(f'Tau from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Tau('Tau').fill(h5f)
         return res
 
     @property
     def Iray(self):
-        logging.debug('Iray from {}'.format(self.Fname))
+        logging.debug(f'Iray from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Iray('Iray').fill(h5f)
         return res
 
     @property
     def Hyd(self):
-        logging.debug('Hyd from {}'.format(self.Fname))
+        logging.debug(f'Hyd from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Hyd('Hyd').fill(h5f)
         return res
     @property
     def Res(self):
-        logging.debug('Res from {}'.format(self.Fname))
+        logging.debug(f'Res from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Res('res').fill(h5f)
         return res
     
     @property
     def Swd(self):
-        logging.debug('Swd from {}'.format(self.Fname))
+        logging.debug(f'Swd from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Swd('Swd').fill(h5f)
         return res
     
     @property
     def Abun(self):
-        logging.debug('Abun from {}'.format(self.Fname))
+        logging.debug(f'Abun from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             res = H5Abun('AbunIso').fill(h5f)
         return res
 
     @property
     def Yabun(self):
-        logging.debug('Yabun from {}'.format(self.Fname))
+        logging.debug(f'Yabun from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             yabun = np.array(h5f.get('/presn/Yabun'))  
         return yabun
     
     @property
     def Xisotopes(self):
-        logging.debug('Xisotopes from {}'.format(self.Fname))
+        logging.debug(f'Xisotopes from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             yabun = np.array(h5f.get('/presn/Xisotopes'))  
         return yabun    
     
     @property
     def M(self):
-        logging.debug('Mass from {}'.format(self.Fname))
+        logging.debug(f'Mass from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             yabun = np.array(h5f.get('/presn/M'))  
         return yabun
 
     @property
     def Tt(self):
-        logging.debug('tt from {}'.format(self.Fname))
+        logging.debug(f'tt from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             tt = np.array(h5f.get('/radtrans/tt'))  
         return tt
 
     @property
     def Ph(self):
-        logging.debug('ph from {}'.format(self.Fname))
+        logging.debug(f'ph from {self.Fname}')
         with h5py.File(self.Fname, "r") as h5f:
             ph = np.array(h5f.get('/radtrans/ph')).T  
             freqs = np.array(h5f.get('/radtrans/freqs'))
@@ -166,7 +164,7 @@ class H5Stella(object):
                     dset.attrs[k] = v
 
             
-class H5TimeElement(object):
+class H5TimeElement:
     def __init__(self, name, path):
         self._name = name
         self._path = path
@@ -254,12 +252,12 @@ class H5TimeElement(object):
         return self.Val[:, :, nz]
 
     def Info(self):
-        print("Ntime={} self.Nzon={}".format(self.Ntime, self.Nzon))
+        print(f"Ntime={self.Ntime} self.Nzon={self.Nzon}")
 
 
 class H5FreqTimeElement(H5TimeElement):
     def __init__(self, name, path):
-        super(H5FreqTimeElement, self).__init__(name, path)
+        super().__init__(name, path)
 
     @property
     def Nfreq(self):
@@ -270,31 +268,31 @@ class H5FreqTimeElement(H5TimeElement):
         return self.Shape[2]
 
     def Info(self):
-        print("Ntime={} self.Nzon={} Nfreq={} ".format(self.Ntime, self.Nzon, self.Nfreq))
+        print(f"Ntime={self.Ntime} self.Nzon={self.Nzon} Nfreq={self.Nfreq} ")
 
 
 class H5Fh(H5FreqTimeElement):
     def __init__(self, name):
         self._name = name
-        super(H5Fh, self).__init__(name, path='/timing/Fh')
+        super().__init__(name, path='/timing/Fh')
 
 
 class H5Fj(H5FreqTimeElement):
     def __init__(self, name):
         self._name = name
-        super(H5Fj, self).__init__(name, path='/timing/Fj')
+        super().__init__(name, path='/timing/Fj')
 
 
 class H5Tau(H5FreqTimeElement):
     def __init__(self, name):
         self._name = name
-        super(H5Tau, self).__init__(name, path='/timing/Tau')
+        super().__init__(name, path='/timing/Tau')
 
 
 class H5Iray(H5FreqTimeElement):
     def __init__(self, name):
         self._name = name
-        super(H5Iray, self).__init__(name, path='/timing/Iray')
+        super().__init__(name, path='/timing/Iray')
 
     @property
     def Nrays(self):
@@ -334,13 +332,13 @@ class H5ColumnsTimeElement(H5TimeElement):
             raise ValueError('There are no any Attributes.')
         s = 'columns'
         if s not in self.Attrs:
-            raise ValueError('There is no "{}" in  Attrs.'.format(s))
+            raise ValueError(f'There is no "{s}" in  Attrs.')
         
         columns = self.Columns        
         print(f"{columns=}")
         # columns = columns
         if name not in columns:
-            raise ValueError('There is no key: "{}" in  columns: {}.'.format(name, s))
+            raise ValueError(f'There is no key: "{name}" in  columns: {s}.')
 
         cols = columns.split()
         for k, c in enumerate(cols):
@@ -364,7 +362,7 @@ class H5Swd(H5ColumnsTimeElement):
     def to_swd(self):
         from pystella.model.sn_swd import StellaShockWaveDetail
 
-        cols = "km lgM lgR14 V8 lgT lgTrad lgDm6 lgP7  lgQv lgEng Flum40 cap".split()
+        cols = ["km", "lgM", "lgR14", "V8", "lgT", "lgTrad", "lgDm6", "lgP7", "lgQv", "lgEng", "Flum40", "cap"]
         print(f"In h5 columns: {self.Columns}")
         print(f"Using columns: {cols}")
         if len(self.Columns) != len(cols):
@@ -386,7 +384,7 @@ class H5Swd(H5ColumnsTimeElement):
 class H5Abun(H5TimeElement):
     def __init__(self, name):
         self._name = name
-        super(H5Abun, self).__init__(name, path='/timing/AbunIso')
+        super().__init__(name, path='/timing/AbunIso')
 
     @property
     def Nvars(self):
@@ -409,13 +407,13 @@ class H5Abun(H5TimeElement):
             raise ValueError('There are no any Attributes.')
         s = 'columns'
         if s not in self.Attrs:
-            raise ValueError('There is no "{}" in  Attrs.'.format(s))
+            raise ValueError(f'There is no "{s}" in  Attrs.')
         columns = self.Attrs['columns'].decode()
         # return columns
         #
         # columns = columns
         if name not in columns:
-            raise ValueError('There is no key: "{}" in  columns: {}.'.format(name, s))
+            raise ValueError(f'There is no key: "{name}" in  columns: {s}.')
 
         cols = columns.split()
         for k, c in enumerate(cols):

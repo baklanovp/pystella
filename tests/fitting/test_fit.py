@@ -1,18 +1,18 @@
 import unittest
-from os.path import dirname, abspath, join
+from os.path import abspath, dirname, join
 
 import matplotlib.pyplot as plt
 import numpy as np
+
 # from altair.vega.v2 import transform
 from scipy import interpolate
 
-from plugin import sn1999em, sn87a, rednova
 # from pystella import FitMCMC
 # from pystella.fit import mpfit
 # from pystella.fit.fit_mpfit import FitMPFit
 # from pystella.util.phys_var import phys
-
 import pystella as ps
+from plugin import rednova, sn87a, sn1999em
 from pystella.model.popov import Popov
 
 __author__ = 'bakl'
@@ -229,7 +229,7 @@ class TestFit(unittest.TestCase):
         res = fitter.fit_lc(lc_o, curves_mdl.get(lc_o.Band.Name), dt0=0.)
 
         # print
-        print("tshift:   {:.2f} +- {:.4f} ".format(res.tshift, res.tsigma))
+        print(f"tshift:   {res.tshift:.2f} +- {res.tsigma:.4f} ")
         # txt = '{0:10} {1:.4e} \n'.format('tshift:', res.tshift) + \
         #       '{0:10} {1:.4e} \n'.format('tsigma:', res.tsigma)
         # print(txt)
@@ -274,7 +274,7 @@ class TestFit(unittest.TestCase):
         #       '{0}\n'.format(res.comm)
         txt = '{:10s} {:.4f}+-{:.4f} \n'.format('tshift:', res.tshift, res.tsigma) + \
               '{:10s} {:.4f}+-{:.4f}\n'.format('msigma:', res.mshift, res.msigma) + \
-              '{0}\n'.format(res.comm)
+              f'{res.comm}\n'
 
         print(txt)
         # plot model
@@ -289,7 +289,6 @@ class TestFit(unittest.TestCase):
 
     # @unittest.skip("just for plot")
     def test_FitMPF_best_curves_SN1999em(self):
-        from pystella.rf import light_curve_func as lcf
         from pystella.rf import light_curve_plot as lcp
         # Get observations
         D = 11.5e6  # pc
@@ -372,7 +371,6 @@ class TestFit(unittest.TestCase):
 
     # @unittest.skip("just for plot")
     def test_FitMCMC_best_curves_dtdm_SN1999em(self):
-        from pystella.rf import light_curve_func as lcf
         from pystella.rf import light_curve_plot as lcp
         # Get observations
         D = 11.5e6  # pc
@@ -415,11 +413,10 @@ class TestFit(unittest.TestCase):
         # print
         txt = 'chi2= {:.1f}  BIC= {:.1f} AIC= {:.1f} measure= {:.3f}\n'.\
             format(res['chi2'], res['bic'], res['aic'], res['measure'])
-        txt += '\n dt= {:.1f} ^{{{:.1f}}}_{{{:.1f}}} '.format(dt, ep_dt, em_dt)
-        txt += '\n dm= {:.2f} ^{{{:.2f}}}_{{{:.2f}}} '.format(dm, ep_dm, em_dm)
+        txt += f'\n dt= {dt:.1f} ^{{{ep_dt:.1f}}}_{{{em_dt:.1f}}} '
+        txt += f'\n dm= {dm:.2f} ^{{{ep_dm:.2f}}}_{{{em_dm:.2f}}} '
         for i, bname in enumerate(curves_obs.BandNames):
-            txt += '\n sigma_{{{:s}}} = {:.2f}^{{{:.2f}}}_{{{:.2f}}} '. \
-                format(bname, sigs[i], ep_sigs[i], em_sigs[i])
+            txt += f'\n sigma_{{{bname:s}}} = {sigs[i]:.2f}^{{{ep_sigs[i]:.2f}}}_{{{em_sigs[i]:.2f}}} '
         print(txt)
 
         curves_mdl.set_tshift(dt)

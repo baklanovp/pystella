@@ -1,9 +1,8 @@
-import os
 import logging
+import os
+import re
 
 import numpy as np
-
-import re
 
 __author__ = 'bakl'
 

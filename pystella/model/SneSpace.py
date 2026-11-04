@@ -2,9 +2,8 @@ import json
 import logging
 
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 from pystella.rf.spectrum import SeriesSpectrum, Spectrum
-
 
 # from pandas.io import json
 
@@ -16,9 +15,8 @@ logger = logging.getLogger(__name__)
 
 try:
     import pandas
-except ImportError as ex:
+except ImportError:
     logging.debug('pandas failed to import', exc_info=True)
-    pass
 
 
 class SneSpace:
@@ -101,7 +99,7 @@ class SneSpace:
             with open(fname, 'r') as f:
                 self._data = json.loads(f.read())
         except ValueError as e:
-            logger.error("Could not parse {0} due to {1}.".format(fname, e))
+            logger.error(f"Could not parse {fname} due to {e}.")
             return False
         else:
             self._fname = fname

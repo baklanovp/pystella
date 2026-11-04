@@ -7,7 +7,7 @@ import os
 import numpy as np
 
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 
 
 def plot(ax, dic=None, mag_lim=30.):
@@ -41,7 +41,7 @@ def plot(ax, dic=None, mag_lim=30.):
     if len(arg) > 0:
         mshift = float(arg.pop(0))
 
-    print("Plot {0} [{1}]  jd_shift={2}  mshift={3}".format(fname, marker, jd_shift, mshift))
+    print(f"Plot {fname} [{marker}]  jd_shift={jd_shift}  mshift={mshift}")
 
     # read data
     # tbl, cols_data = read_obs_table_header(fname, include_names=band.band_get_names_alias(), is_out=True)
@@ -64,12 +64,12 @@ def plot(ax, dic=None, mag_lim=30.):
         if lc.IsErr: # todo Make plot with errors
             yyerr = np.abs(lc.Err[is_good])
             # is_e = np.isnan(yyerr)
-            ax.errorbar(x, y, label='{0} {1}'.format(bname, fname), yerr=yyerr, fmt=marker,
+            ax.errorbar(x, y, label=f'{bname} {fname}', yerr=yyerr, fmt=marker,
                         color=bcolors[bname], ls='')
             # ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
             #         marker=marker, markersize=markersize)
         else:
-            ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
+            ax.plot(x, y, label=f'{bname} {fname}', color=bcolors[bname], ls='',
                     marker=marker, markersize=markersize)
     # d = {'curves': curves, 'fname': fname}
     return curves
@@ -113,7 +113,7 @@ def load(dic=None):
     if len(arg) > 0:
         mshift = float(arg.pop(0))
 
-    print("Load {0} tshift={1}  mshift={2}".format(fname, tshift, mshift))
+    print(f"Load {fname} tshift={tshift}  mshift={mshift}")
 
     # read data
     dtype = [('time', '<f4'), ('b', 'str'), ('mag', '<f4'), ('err', '<f4')]
@@ -138,8 +138,8 @@ def load(dic=None):
             # lc = LightCurve(b, t, m, e)
             curves.add(lc)
         else:
-            print('Could read the light curve. There is no band: {}. '
-                  'You may try to add it to dir data/bands'.format(bname))
+            print(f'Could read the light curve. There is no band: {bname}. '
+                  'You may try to add it to dir data/bands')
 
     # remove bad data
     res_curves = SetLightCurve(curves.Name)

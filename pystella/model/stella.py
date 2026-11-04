@@ -1,6 +1,6 @@
 import os
 
-from pystella.rf.reddening import ReddeningLaw, LawFitz
+from pystella.rf.reddening import LawFitz, ReddeningLaw
 
 __author__ = 'bakl'
 
@@ -171,7 +171,7 @@ class Stella:
         """Print information list about models in the path
         :return: None
        """
-        print('Stella model: {} path: {}'.format(self.Name, self.path))
+        print(f'Stella model: {self.Name} path: {self.path}')
         for e in stella_extensions:
             fname = os.path.join(self.path, self.name + '.' + e)
             if os.path.isfile(fname):

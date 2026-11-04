@@ -1,5 +1,5 @@
-from os.path import dirname, abspath, join
 import unittest
+from os.path import abspath, dirname, join
 
 import matplotlib.pyplot as plt
 from matplotlib import gridspec
@@ -20,9 +20,9 @@ class TestStellaShockWaveDetailFile(unittest.TestCase):
     def test_reading(self):
         nzon = 100
         ntimes = 20
-        self.assertEquals(self.swd.NzonMax, nzon, "Error in zon setting: swd.Nzon=%d, but should be %d"
+        self.assertEqual(self.swd.NzonMax, nzon, "Error in zon setting: swd.Nzon=%d, but should be %d"
                           % (self.swd.NzonMax, nzon))
-        self.assertEquals(self.swd.Ntimes, ntimes, "Error in time reading: swd.Ntimes=%d, but should be %d"
+        self.assertEqual(self.swd.Ntimes, ntimes, "Error in time reading: swd.Ntimes=%d, but should be %d"
                           % (self.swd.Ntimes, ntimes))
 
     def test_reading_block(self):
@@ -30,7 +30,7 @@ class TestStellaShockWaveDetailFile(unittest.TestCase):
         idx, t = self.swd.time_nearest(time)
         b = self.swd.block_nearest(time)
 
-        self.assertEquals(self.swd.NzonMax, len(b.R), "Error in block size: len(block)[%d] != Nzon [%d]"
+        self.assertEqual(self.swd.NzonMax, len(b.R), "Error in block size: len(block)[%d] != Nzon [%d]"
                           % (len(b.R), self.swd.NzonMax))
 
         # self.assertTrue(np.all([b.Tau[i] < b.Tau[i+1] for i in range(0, b.Nzon-1)]),

@@ -1,5 +1,5 @@
-import scipy.interpolate
 import numpy as np
+import scipy.interpolate
 
 
 def log_interp1d(x, y, kind='linear'):

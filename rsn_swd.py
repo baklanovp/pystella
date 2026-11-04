@@ -6,8 +6,9 @@ import sys
 from itertools import cycle
 
 import numpy as np
+
 import pystella as ps
-        
+
 try:
     import matplotlib.pyplot as plt
 except ImportError as ex:
@@ -18,7 +19,6 @@ except ImportError as ex:
     print('  Probably, you should install module: {}'.format('matplotlib'))
     #    print(ex)
     plt = None
-    pass   
 
 __author__ = 'bakl'
 
@@ -44,9 +44,9 @@ def uph_write(dictionary, fname, sep='\t'):
     col = ('time', 'zone', 'R', 'V')
     with open(fname, 'w', newline='') as f:
         writer = csv.writer(f, delimiter=sep, quotechar='|', quoting=csv.QUOTE_MINIMAL)
-        writer.writerow(['# {:^8s}'.format(x) for x in col])
+        writer.writerow([f'# {x:^8s}' for x in col])
         for i, (row) in enumerate(zip(*[dictionary[c] for c in col])):
-            writer.writerow(['{:8.3e}'.format(x) for x in row])
+            writer.writerow([f'{x:8.3e}' for x in row])
 
 
 def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue'):
@@ -58,7 +58,7 @@ def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue')
 
     ax = fig.add_subplot(1, 1, 1)
     ax.set_xlabel('Time [day]')
-    ax.set_ylabel(r'Photospheric Velocity [$\times 10^{0}$ km/s]'.format(int(np.log10(vnorm / 1e5))))
+    ax.set_ylabel(rf'Photospheric Velocity [$\times 10^{int(np.log10(vnorm / 1e5))}$ km/s]')
     #    ax.set_title(fname_uph)
 
     x = uph['time']
@@ -70,6 +70,7 @@ def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue')
 
 def make_cartoon(swd, times, vnorm, lumnorm, is_legend, fout=None, **kwargs):
     import subprocess
+
     import matplotlib.pyplot as plt
 
     time = np.ma.masked_outside(swd.Times, times[0], times[-1])
@@ -77,15 +78,15 @@ def make_cartoon(swd, times, vnorm, lumnorm, is_legend, fout=None, **kwargs):
     for i, t in enumerate(time.compressed()):
         fig = plot_shock_details(swd, times=[t], vnorm=vnorm, 
                                         lumnorm=lumnorm, is_legend=is_legend, **kwargs)
-        fsave = os.path.expanduser("img{0}{1:04d}.png".format(swd.Name, i))
-        print("Save plot to {0} at t={1}".format(fsave, t))
+        fsave = os.path.expanduser(f"img{swd.Name}{i:04d}.png")
+        print(f"Save plot to {fsave} at t={t}")
         fig.savefig(fsave, bbox_inches='tight')
         plt.close(fig)
         plt.clf()
     if fout is None:
-        fout = 'video_{0}.mp4'.format(swd.Name)
-    print("Convert images to movie: {0}".format(fout))
-    subprocess.call("convert -delay 1x2 -quality 100 img*.png {0}".format(fout), shell=True)
+        fout = f'video_{swd.Name}.mp4'
+    print(f"Convert images to movie: {fout}")
+    subprocess.call(f"convert -delay 1x2 -quality 100 img*.png {fout}", shell=True)
     print("Done")
     # os.subprocess.call("ffmpeg -f image2 -r 1/5 -i img%04d.png -vcodec mpeg4 -y {}".format(fout), shell=False)
 
@@ -144,7 +145,7 @@ def get_parser(times='41:75:150:300'):
                         type=str,
                         default=times,
                         dest="times",
-                        help="Plot shock wave snap for selected time moments. Default: {}".format(times))
+                        help=f"Plot shock wave snap for selected time moments. Default: {times}")
     parser.add_argument('--ylim_par',
                         required=False,
                         type=str,
@@ -230,7 +231,7 @@ def plot_shock_details(swd, times, **kwargs):
         if is_ax_old:
             axrho, axpar = dic_axes['r'][i]['rho'], dic_axes['r'][i]['par']
         else:
-            axrho = fig.add_subplot(nrow, ncol, ncol * i + 1, label='radius {}'.format(i))
+            axrho = fig.add_subplot(nrow, ncol, ncol * i + 1, label=f'radius {i}')
             axpar = None
         axes1.append(axrho)
         legmask = supr_swd.LEGEND_MASK_None
@@ -265,7 +266,7 @@ def plot_shock_details(swd, times, **kwargs):
             # ax2 = dic_axes['m'][i]['rho']
             axrho, axpar = dic_axes['m'][i]['rho'], dic_axes['m'][i]['par']
         else:
-            axrho = fig.add_subplot(nrow, ncol, ncol * i + 2, label='mass {}'.format(i))
+            axrho = fig.add_subplot(nrow, ncol, ncol * i + 2, label=f'mass {i}')
             axrho.tick_params(direction='in', which='minor', length=3)
             axpar = None
         axes2.append(axrho)
@@ -392,7 +393,7 @@ def main():
                 fsave = os.path.expanduser("~/rswd_{0}_t{1}.pdf".format(name, str.replace(args.times, ':', '-')))
         #  Save the figure or show
     if fsave is not None:
-        print("Save plot to {0}".format(fsave))
+        print(f"Save plot to {fsave}")
         fig.savefig(fsave, bbox_inches='tight')
     else:
         # plt.ion()

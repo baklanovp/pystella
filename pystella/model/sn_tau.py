@@ -1,6 +1,7 @@
-import os
 import logging
+import os
 from itertools import islice
+
 import numpy as np
 
 from pystella.util.phys_var import phys
@@ -26,7 +27,7 @@ class StellaTauDetail:
     def __init__(self, name, path='./'):
         """Creates a StellaTauDetail instance.  Required parameters:  name."""
         fname, ext = os.path.splitext(name)
-        if ext is "tau":
+        if ext == "tau":
             name = fname
         self._name = name
         self._path = path  # path to model files
@@ -96,17 +97,16 @@ class StellaTauDetail:
                     # times
                     t = float(line.split()[2])
                     times.append(t / tnorm)  # in days
-            else:
-                indexes.append((start, i))  # last block
+            indexes.append((start, i))  # last block
 
         # check
         check = [e - b for b, e in indexes]
         if not len(np.unique(check)) == 1:
             print("      Start    End     NZon-1")
             for i, (b, e) in enumerate(indexes, 1):
-                print("{:3d}  {:5d}  - {:5d} = {:5d} ".format(i, b, e, e - b))
+                print(f"{i:3d}  {b:5d}  - {e:5d} = {e - b:5d} ")
             print("Diff zone number: ", np.unique(check))
-            raise ValueError("There are different number of zone in file {}".format(fname))
+            raise ValueError(f"There are different number of zone in file {fname}")
 
         return np.array(indexes), np.array(times)
 
@@ -116,7 +116,7 @@ class StellaTauDetail:
             try:
                 line = next(islice(f, int(nline), int(nline + 1)))
             except StopIteration:
-                print('Not header line in file {}'.format(fname))
+                print(f'Not header line in file {fname}')
         # NZON        R14.  V8.    T5.          13.801        13.848
         arr = line.split()
         freq = np.array(list(map(float, arr[6:])))
@@ -150,9 +150,9 @@ class StellaTauDetail:
         se, times = self.parse_start_end_blocks(self.FName)
         if not len(se) == len(times):
             raise "Error in load: len(se)=len(times), " \
-                  "but should be len(se)= {}, but len(times)= {}".format(len(se), len(times))
+                  f"but should be len(se)= {len(se)}, but len(times)= {len(times)}"
         if len(se) == 0:
-            raise 'No data in file: {}'.format(self.FName)
+            raise f'No data in file: {self.FName}'
 
         self._block_positions = se
         self._blocks = [None] * len(times)
@@ -162,8 +162,8 @@ class StellaTauDetail:
 
         logger.debug("Load data from  %s " % self.FName)
         if is_info:
-            logger.info('Loaded Tau from {} \n    '
-                        'nzone= {} ntimes= {}'.format(self.FName, self.Nzon, self.Ntimes))
+            logger.info(f'Loaded Tau from {self.FName} \n    '
+                        f'nzone= {self.Nzon} ntimes= {self.Ntimes}')
 
         return self
 
@@ -213,7 +213,7 @@ class StellaTauDetail:
             b = self[idx]
             idxs = b.ph_indexes(tau_ph=tau_ph)
             if b.NFreq != len(idxs):
-                raise ValueError("Error in photo. indexes: len(wl)= {}  len(idxs)= {}".format(b.NFreq, len(idxs)))
+                raise ValueError(f"Error in photo. indexes: len(wl)= {b.NFreq}  len(idxs)= {len(idxs)}")
             # Add the zone of photosphere
             res[self.col_zon].append((b.Time, b.Freq, idxs))
 
@@ -237,7 +237,7 @@ class StellaTauDetail:
         for i, p in enumerate(pars):
             is_log = p.startswith('log')
             p_data = p.replace('log', '') if is_log else p
-            fwrite = "{}{}.dat".format(fwrite_prefix, p_data)
+            fwrite = f"{fwrite_prefix}{p_data}.dat"
             with open(fwrite, 'w') as f:
                 for j, (t, freq, y) in enumerate(tau_data[p_data]):
                     n = int(5 - np.log10(max(1e-03, abs(t))))  # label format
@@ -251,7 +251,7 @@ class StellaTauDetail:
                         y = np.log10(y)
                     s = "  ".join(["{:{}}".format(v, fmt) for v in y])
                     print(s, file=f)
-            print(' Saved {} to {}'.format(p, fwrite))
+            print(f' Saved {p} to {fwrite}')
 
 
 class BlockTau:
@@ -433,11 +433,11 @@ def plot_tau(ax, b, **kwargs):
 
     y2 = np.ma.log10(b.Lum) - np.log10(lumnorm)
     y22 = np.ma.log10(-b.Lum) - np.log10(lumnorm)
-    ax2.plot(x, y2, color='orange', ls="-", label='Lum{0:d}'.format(int(np.log10(lumnorm))))
-    ax2.plot(x, y22, color='brown', ls="--", label='-Lum{0:d}'.format(int(np.log10(lumnorm))))
+    ax2.plot(x, y2, color='orange', ls="-", label=f'Lum{int(np.log10(lumnorm)):d}')
+    ax2.plot(x, y22, color='brown', ls="--", label=f'-Lum{int(np.log10(lumnorm)):d}')
 
     y2 = b.V / vnorm
-    ax2.plot(x, y2, 'b-', label='V{0:d}'.format(int(np.log10(vnorm))))
+    ax2.plot(x, y2, 'b-', label=f'V{int(np.log10(vnorm)):d}')
 
     if legmask & LEGEND_MASK_Rho:
         ax.legend(loc=1, prop={'size': 8}, frameon=is_frameon)

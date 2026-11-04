@@ -23,10 +23,10 @@ _colors = ["blue", "cyan", "brown", 'darkseagreen', 'tomato', 'olive', 'orange',
 # colors = {"B-V": "blue", 'B-V-I': "cyan", 'V-I': "brown"}
 lntypes = {"B-V": "-", 'B-V-I': "-.", 'V-I': "--",
            "u-g": "-", 'g-r-i': "-.", 'r-i': "--"}
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = list(markers.keys())
 
 epm_coef = {
@@ -160,7 +160,6 @@ def plot_zeta(models_dic, set_bands, theta, t_points=None, is_time_points_only=F
               is_fit_fmin=False, fits=None,
               xlim=(0, 18000), ylim=(0, 2.5), tcut=None, t_fit_lim=None):
     import matplotlib.pyplot as plt
-    import matplotlib.ticker as ticker
 
     # t_points = [1, 2, 3, 4, 5, 10, 30, 80, 150]
 
@@ -225,7 +224,7 @@ def plot_zeta(models_dic, set_bands, theta, t_points=None, is_time_points_only=F
                         if mi % 10 == 1:
                             # integers = [np.abs(z - t).argmin() for t in t_points]  # set time points
                             for (X, Y, Z) in zip(x[integers], y[integers], z[integers]):
-                                ax.annotate('{:.0f}'.format(Z), xy=(X, Y), xytext=(20, 20), ha='right',
+                                ax.annotate(f'{Z:.0f}', xy=(X, Y), xytext=(20, 20), ha='right',
                                             textcoords='offset points', color=bcolor,
                                             arrowprops=dict(arrowstyle='->', shrinkA=0))
                                 # t_min = z[y[x > 5000.].argmin()]
@@ -255,12 +254,12 @@ def plot_zeta(models_dic, set_bands, theta, t_points=None, is_time_points_only=F
                         if is_time_points_only:
                             integers = [np.abs(z - t).argmin() for t in t_points]  # set time points
                             for (X, Y, Z) in zip(xTnu[integers], yW[integers], z[integers]):
-                                ax.annotate('{:.0f}'.format(Z), xy=(X, Y), xytext=(-10, 20), ha='right',
+                                ax.annotate(f'{Z:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                             textcoords='offset points', color='magenta',
                                             arrowprops=dict(arrowstyle='->', shrinkA=0))
                         else:
                             for (X, Y, Z) in zip(zTeff, yW, z):
-                                ax.annotate('{:.0f}'.format(Z), xy=(X, Y), xytext=(-10, 20), ha='right',
+                                ax.annotate(f'{Z:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                             textcoords='offset points', color='red',
                                             arrowprops=dict(arrowstyle='->', shrinkA=0))
 
@@ -356,7 +355,7 @@ def plot_zeta(models_dic, set_bands, theta, t_points=None, is_time_points_only=F
 def plot_fits(set_bands, is_grid=True, used=('dessart', 'eastman', 'hamuy', 'bakl'),
               xlim=(0, 20000), ylim=(0, 2)):
     import matplotlib.pyplot as plt
-    import matplotlib.ticker as ticker
+    from matplotlib import ticker
 
     plt.matplotlib.rcParams.update({'font.size': 14})
 
@@ -717,8 +716,8 @@ def fit_bayesian_models(models_zt, is_debug=True, is_info=False, title='', threa
             ax.legend()
 
             # the fraction of steps accepted for each walker.
-            print("Mean acceptance fraction: {0:.3f}"
-                  .format(np.mean(sampler.acceptance_fraction)))
+            print(f"Mean acceptance fraction: {np.mean(sampler.acceptance_fraction):.3f}"
+                  )
 
     a = []
     sigma = []
@@ -766,8 +765,8 @@ def fit_bayesian(total_zt, is_debug=True, is_info=False, title='', threads=2):
             ax.legend()
 
             # the fraction of steps accepted for each walker.
-            print("Mean acceptance fraction: {0:.3f}"
-                  .format(np.mean(sampler.acceptance_fraction)))
+            print(f"Mean acceptance fraction: {np.mean(sampler.acceptance_fraction):.3f}"
+                  )
 
     a = []
     sigma = []
@@ -809,8 +808,8 @@ def usage():
     print("  -f  force mode: rewrite zeta-files even if it exists")
     print(
         "  -o  options: <dessart:eastman:hamuy:bakl:fmin:ubv:Tnu> - fit E&D&H&B: fit bakl: show time points: plot UBV")
-    print("  -x  <tbeg:tend> - time range for fitting. Special value tend={0}, used as tend=t(zeta_max)"
-          " Default: 1:{0} , used all days.".format(int(t_fit_zeta_max)))
+    print(f"  -x  <tbeg:tend> - time range for fitting. Special value tend={int(t_fit_zeta_max)}, used as tend=t(zeta_max)"
+          f" Default: 1:{int(t_fit_zeta_max)} , used all days.")
     print("  -w  write magnitudes to file, default 'False'")
     print("  -z <redshift>.  Default: 0")
     print("  -h  print usage")
@@ -822,22 +821,22 @@ def usage():
 def print_coef(theta):
     strs = []
     for v, e in zip(theta['v'], theta['e']):
-        strs.append("{0:.2f}+/-{1:.4f}".format(v, e))
+        strs.append(f"{v:.2f}+/-{e:.4f}")
 
     # print(""" Results: """)
     for i, s in enumerate(strs):
-        print("{0}: {1}".format(i, s))
+        print(f"{i}: {s}")
 
 
 def fitcoef2str(theta):
     strs = []
     for v, e in zip(theta['v'], theta['e']):
-        strs.append("{0:.2f}+/-{1:.4f}".format(v, e))
+        strs.append(f"{v:.2f}+/-{e:.4f}")
 
     # print(""" Results: """)
     res = ''
     for i, s in enumerate(strs):
-        res += "{0}: {1}  ".format(i, s)
+        res += f"{i}: {s}  "
     return res
 
 
@@ -1027,7 +1026,7 @@ def main(name='', path='./', is_force=False, is_save=False, is_plot_Tnu=False):
                         # ps.util.cache_save(res, fname=fname)
                         df = pd.DataFrame(res)
                         df.to_csv(fname_csv, float_format='%.4f', index=False)
-                        print("Saved Tcolor & Zeta for {} in {}".format(bset, fname_csv))
+                        print(f"Saved Tcolor & Zeta for {bset} in {fname_csv}")
 
                 dic[name] = res
                 # check for errors
@@ -1047,7 +1046,7 @@ def main(name='', path='./', is_force=False, is_save=False, is_plot_Tnu=False):
             theta = {}
             print("Fitting with MCMC")
             if xlim is not None:
-                print("   tbeg={}  tend={}".format(xlim[0], xlim[1]))
+                print(f"   tbeg={xlim[0]}  tend={xlim[1]}")
             for bset, tbl in total_zt.items():
                 # filter data
                 if xlim is not None:
@@ -1065,7 +1064,7 @@ def main(name='', path='./', is_force=False, is_save=False, is_plot_Tnu=False):
                 # results_filter[bset] = total_zt[bset]
                 theta[bset] = theta_mcmc
                 # print_coef(theta)
-                print("{}: {}".format(bset, fitcoef2str(theta_mcmc)))
+                print(f"{bset}: {fitcoef2str(theta_mcmc)}")
 
         fig = plot_zeta(results, set_bands, theta=theta, tcut=t_cut, t_fit_lim=xlim, fits=fits,
                         is_fit_fmin=is_fit_fmin, is_plot_Tnu=is_plot_Tnu)

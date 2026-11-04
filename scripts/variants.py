@@ -1,11 +1,10 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 import argparse
-import sys
+
 import numpy as np
 
 
-class Tickets(object):
+class Tickets:
     def __init__(self, n):
         self._n = n
         self._tickets = []
@@ -59,12 +58,12 @@ class Tickets(object):
         return weight, n_i, n_k
 
     def print(self):
-        print("Print the {:d}. ".format(self.n))
+        print(f"Print the {self.n:d}. ")
         # print(self._tickets)
-        print('\n'.join([''.join(['{:2d}'.format(item) for item in row])
+        print('\n'.join([''.join([f'{item:2d}' for item in row])
                          for row in self._tickets]))
         w, i, k = self.max_diff()
-        print("Max weight: {}  for pair: {:d}-{:d}".format(w, i, k))
+        print(f"Max weight: {w}  for pair: {i:d}-{k:d}")
 
     @staticmethod
     def ticket_diff(t1, t2):
@@ -125,7 +124,7 @@ def run(n_tickets, n_vars, n_tasks):
     for var in vars_possible:
         count += 1
         if count % 1000 == 0:
-            print("{:d} var: {} , weight={}".format(count, var, w))
+            print(f"{count:d} var: {var} , weight={w}")
         if tickets.length < n_tickets:
             tickets.add(var.copy())
         else:
@@ -149,7 +148,7 @@ def main():
     #     parser.print_help()
     #     sys.exit(2)
 
-    print("Search the best {:d} tickets in {:d} variants of {:d} tasks. ".format(n_tickets, n_vars, n_tasks))
+    print(f"Search the best {n_tickets:d} tickets in {n_vars:d} variants of {n_tasks:d} tasks. ")
 
     tickets = run(n_tickets, n_vars, n_tasks)
     tickets.print()

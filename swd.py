@@ -5,6 +5,7 @@ import os
 from itertools import cycle
 
 import numpy as np
+
 import pystella as ps
 
 __author__ = 'bakl'
@@ -31,9 +32,9 @@ def uph_write(dictionary, fname, sep='\t'):
     col = ('time', 'zone', 'R', 'V')
     with open(fname, 'w', newline='') as f:
         writer = csv.writer(f, delimiter=sep, quotechar='|', quoting=csv.QUOTE_MINIMAL)
-        writer.writerow(['# {:^8s}'.format(x) for x in col])
+        writer.writerow([f'# {x:^8s}' for x in col])
         for i, (row) in enumerate(zip(*[dictionary[c] for c in col])):
-            writer.writerow(['{:8.3e}'.format(x) for x in row])
+            writer.writerow([f'{x:8.3e}' for x in row])
 
 
 def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue'):
@@ -45,7 +46,7 @@ def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue')
 
     ax = fig.add_subplot(1, 1, 1)
     ax.set_xlabel('Time [day]')
-    ax.set_ylabel(r'Photospheric Velocity [$\times 10^{0}$ km/s]'.format(int(np.log10(vnorm / 1e5))))
+    ax.set_ylabel(rf'Photospheric Velocity [$\times 10^{int(np.log10(vnorm / 1e5))}$ km/s]')
     #    ax.set_title(fname_uph)
 
     x = uph['time']
@@ -57,31 +58,32 @@ def plot_uph(uph, vnorm=1.e8, label='', lw=2, fontsize=18, ls="-", color='blue')
 
 def make_cartoon(swd, times, vnorm, axeX, lumnorm, is_legend, fout=None, xlim=None):
     import subprocess
+
     import matplotlib.pyplot as plt
 
     time = np.ma.masked_outside(swd.Times, times[0], times[-1])
-    print("Create images from {}  to {} days. Use -t to set other time ranges ".format(times[0], times[-1]))
+    print(f"Create images from {times[0]}  to {times[-1]} days. Use -t to set other time ranges ")
 
     # time = np.exp(np.linspace(np.log(times[0]), np.log(times[-1]), 50))
     for i, t in enumerate(time.compressed()):
         fig = ps.lcp.plot_shock_details(swd, times=[t], vnorm=vnorm, axeX=axeX,
                                         lumnorm=lumnorm, is_legend=is_legend, xlim=xlim)
-        fsave = os.path.expanduser("img{0}.{1:04d}.png".format(swd.Name, i))
-        print("Save plot to {0} at t={1}".format(fsave, t))
+        fsave = os.path.expanduser(f"img{swd.Name}.{i:04d}.png")
+        print(f"Save plot to {fsave} at t={t}")
         fig.savefig(fsave, bbox_inches='tight')
         plt.close(fig)
         plt.clf()
     if fout is None:
-        fout = 'video_{0}.mp4'.format(swd.Name)
+        fout = f'video_{swd.Name}.mp4'
     fout = os.path.abspath(os.path.expanduser(fout))
-    print("Convert images to movie: {0}".format(fout))
+    print(f"Convert images to movie: {fout}")
     # subprocess.call("convert -delay 1x2 -quality 100 img*.png {0}".format(fout), shell=True)
-    cmd = " ".join( ("ffmpeg -y -framerate 1  -i img{0}.%04d.png ".format(swd.Name),
+    cmd = " ".join( (f"ffmpeg -y -framerate 1  -i img{swd.Name}.%04d.png ",
            '-r 30 ',
         #    '-vf -c:v libx264 -r 30 -pix_fmt yuv420p ',
-           " {}".format(fout))
+           f" {fout}")
            )
-    print("cmd:  {}".format(cmd))
+    print(f"cmd:  {cmd}")
     subprocess.call(cmd, shell=True)
     print("Done")
     # os.subprocess.call("ffmpeg -f image2 -r 1/5 -i img%04d.png -vcodec mpeg4 -y {}".format(fout), shell=False)
@@ -100,7 +102,7 @@ def get_parser(times='1:4:15:65', bnames='U:B:V:R', tau_ph=2. / 3):
                         const=bnames,
                         type=str,
                         dest="bnames",
-                        help="-b <bands>: string. If set only -b BNAMES is {}".format(bnames))
+                        help=f"-b <bands>: string. If set only -b BNAMES is {bnames}")
     parser.add_argument('-i', '--input', action='append', nargs=1,
                         metavar='Model name', help='Key -i can be used multiple times.')
     # parser.add_argument('-i', '--input',
@@ -144,7 +146,7 @@ def get_parser(times='1:4:15:65', bnames='U:B:V:R', tau_ph=2. / 3):
                         type=str,
                         default=times,
                         dest="times",
-                        help="Plot shock wave snap for selected time moments. Default: {}".format(times))
+                        help=f"Plot shock wave snap for selected time moments. Default: {times}")
     parser.add_argument('--ylim_par',
                         required=False,
                         type=str,
@@ -183,8 +185,7 @@ def get_parser(times='1:4:15:65', bnames='U:B:V:R', tau_ph=2. / 3):
                         type=float,
                         dest="tau",
                         help="To show the optical depth at tau. It is needed the tau-file at the same directory as swd."
-                             "  Default: tau={:.3f}".
-                        format(tau_ph))
+                             f"  Default: tau={tau_ph:.3f}")
     # parser.add_argument('--tau',
     #                     required=False,
     #                     type=str,
@@ -278,16 +279,16 @@ def main():
             # print uph
             print(duph.keys())
             for row in zip(*duph.values()):
-                print(['{:12f}'.format(x) for x in row])
+                print([f'{x:12f}' for x in row])
             # save uph
             if args.is_write:
-                fsave = os.path.join(path, "{0}.uph".format(name))
-                print("Save uph to {0}".format(fsave))
+                fsave = os.path.join(path, f"{name}.uph")
+                print(f"Save uph to {fsave}")
                 uph_write(duph, fsave)
             else:
                 fig = plot_uph(duph, vnorm=args.vnorm, label=name)
                 if args.is_save:
-                    fsave = os.path.expanduser("~/uph_{0}.pdf".format(name))
+                    fsave = os.path.expanduser(f"~/uph_{name}.pdf")
         elif args.is_mult:
             make_cartoon(swd, times, vnorm=args.vnorm, axeX=args.axeX, xlim=xlim,
                          lumnorm=args.lumnorm, is_legend=is_legend)
@@ -324,7 +325,7 @@ def main():
                 fsave = os.path.expanduser("~/swd_{0}_t{1}.pdf".format(name, str.replace(args.times, ':', '-')))
         #  Save the figure or show
     if fsave is not None:
-        print("Save plot to {0}".format(fsave))
+        print(f"Save plot to {fsave}")
         fig.savefig(fsave, bbox_inches='tight')
     else:
         # plt.ion()

@@ -13,7 +13,6 @@ try:
     import emcee
 except ImportError:
     logging.debug('emcee failed to import', exc_info=True)
-    pass
 
 mpl_logger = logging.getLogger('matplotlib')
 mpl_logger.setLevel(logging.WARNING)
@@ -364,7 +363,7 @@ class FitMCMC(FitLc):
             # starting_guesses[:, 1] *= dm_lim  # for  magnification
 
             # starting_guesses = 1. - 2. * np.random.rand(self.nwalkers, ndim)  #
-            starting_guesses = np.random.rand(self.nwalkers, ndim)  #
+            starting_guesses = np.random.rand(self.nwalkers, ndim)
             starting_guesses[:, 0] = dt_lim[0] + starting_guesses[:, 0] * (dt_lim[1] - dt_lim[0])  # delta t_exp
             starting_guesses[:, 1] = dm_lim[0] + starting_guesses[:, 1] * (dm_lim[1] - dm_lim[0])  # delta t_exp
             # starting_guesses[:, 1] = -dm_lim * (1. - 2.*starting_guesses[:, 1])  # dm
@@ -875,9 +874,9 @@ class FitMCMC(FitLc):
             labels = [labels]
             
         if istex:
-            labels += tuple(r'$\sigma_m(\mathrm{{{}}})$'.format(bn) for bn in bnames)
+            labels += tuple(rf'$\sigma_m(\mathrm{{{bn}}})$' for bn in bnames)
         else:            
-            labels += tuple('sig+{}'.format(bn) for bn in bnames)
+            labels += tuple(f'sig+{bn}' for bn in bnames)
         hist_kwargs = dict(lw=lw, alpha=0.5)
         fig = corner.corner(samples, labels=labels, bins=bins, hist_kwargs=hist_kwargs,
                             quantiles=quantiles,

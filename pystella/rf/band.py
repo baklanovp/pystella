@@ -11,7 +11,7 @@ __author__ = 'bakl'
 # see bands: http://svo2.cab.inta-csic.es/theory/fps3/index.php?mode=browse&gname=GALEX
 # see personal page Brad Tucker: http://www.mso.anu.edu.au/~brad/filters.html
 
-class Band(object):
+class Band:
     IsLoad = False
     Cache = dict()
     Alias = None
@@ -203,7 +203,6 @@ class Band(object):
     def fwhm(self):
         """The FWHM"""
         if self._fwhm is None:
-            from scipy.interpolate import interp1d
             x = self.wl
             y = np.array(self.resp_wl)
             imax = np.argmax(y)
@@ -282,7 +281,7 @@ class Band(object):
         if self._fname is not None:
             f = open(self._fname)
             try:
-                lines = [str.strip(line) for line in f.readlines() if not str.strip(line).startswith('#')]
+                lines = [str.strip(line) for line in f if not str.strip(line).startswith('#')]
                 wl = np.array([float(line.split()[0]) for line in lines if len(line) > 0])
 
                 self._resp = np.array([float(line.split()[1]) for line in lines if len(line) > 0])
@@ -371,6 +370,7 @@ class Band(object):
         @return: lambda_eff
         """
         from scipy import integrate
+
         from pystella import util
         # from scipy import interpolate
         lmb_s, flux_s = Band.get_vega_data()
@@ -396,6 +396,7 @@ class Band(object):
         @return: zero point
         """
         from scipy import integrate
+
         from pystella import util
 
         # from scipy import interpolate
@@ -448,9 +449,9 @@ class Band(object):
             # f = map(lambda x: min(nu_s) < x < max(nu_s), nu_b)
             nu_b = nu_b[f]
             if len(nu_b) < 3:
-                raise ValueError("The filter bandwidth [{}] should be included in the bandwidth of the SED. "
-                                 "There are only {} points in the filter wavelength range."
-                                 .format(b.Name, len(nu_b)))
+                raise ValueError(f"The filter bandwidth [{b.Name}] should be included in the bandwidth of the SED. "
+                                 f"There are only {len(nu_b)} points in the filter wavelength range."
+                                 )
             resp_b = resp_b[f]
 
         log_interp = log_interp1d(nu_s, flux_s)
@@ -480,14 +481,15 @@ class Band(object):
         """
         import scipy.integrate
         import scipy.interpolate
+
         from pystella.util.math import log_interp1d
 
         if len(wl) == 0 or len(flux) == 0:
             raise ValueError("It should be len(wl)>0 and len(flux) > 0. "
-                             "Now len(wl)={},len(flux)={}".format(len(wl), len(flux)))
+                             f"Now len(wl)={len(wl)},len(flux)={len(flux)}")
         if len(wl) != len(flux):
             raise ValueError("It should be len(wl) == len(flux). "
-                             "Now len(wl)={},len(flux)={}".format(len(wl), len(flux)))
+                             f"Now len(wl)={len(wl)},len(flux)={len(flux)}")
 
         if z > 0:
             wl_z = wl * (1. + z)

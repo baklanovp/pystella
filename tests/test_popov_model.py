@@ -1,18 +1,17 @@
-import sys, os
-
-import numpy as np
+import os
+import sys
 import unittest
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 ROOT_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIRECTORY)
 
+import pystella.rf.light_curve_plot as lcp
+from plugin import rednova, sn87a, sn1999em
 from pystella.fit.fit_mcmc import FitMCMC
 from pystella.model.popov import Popov
-import pystella.rf.light_curve_plot as lcp
-from plugin import sn87a
-from plugin import sn1999em
-from plugin import rednova
 
 __author__ = 'bakl'
 

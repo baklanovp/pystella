@@ -6,10 +6,9 @@ This program finds the time offset that minimizes chi-square.
 """
 import argparse
 import logging
-
-from itertools import cycle
 from collections import OrderedDict
 from concurrent import futures
+from itertools import cycle
 
 import numpy as np
 import scipy as sci
@@ -23,8 +22,8 @@ logger.setLevel(logging.INFO)
 mpl_logger = logging.getLogger('matplotlib')
 mpl_logger.setLevel(logging.ERROR)
 
-markers = {u'x': u'x', u'd': u'thin_diamond',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'v': u'triangle_down', u'<': u'triangle_left'}
+markers = {'x': 'x', 'd': 'thin_diamond',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'v': 'triangle_down', '<': 'triangle_left'}
 markers_style = list(markers.keys())
 
 
@@ -198,9 +197,12 @@ def engines(nm=None):
 
 
 def plot_curves(curves_o, res_models, res_sorted, **kwargs):
-    from pystella.rf import light_curve_plot as lcp
-    from matplotlib import pyplot as plt
     import math
+    # import matplotlib
+    # matplotlib.use('QtAgg')
+    from matplotlib import pyplot as plt
+
+    from pystella.rf import light_curve_plot as lcp
 
     font_size = kwargs.get('font_size', 8)
     xlim = kwargs.get('xlim', None)
@@ -236,8 +238,8 @@ def plot_curves(curves_o, res_models, res_sorted, **kwargs):
         lcp.curves_plot(curves_o, ax, xlim=xlim, lt=lt, markersize=2, is_legend=False, is_line=False)
 
         ax.text(0.99, 0.94, k, horizontalalignment='right', transform=ax.transAxes)
-        ax.text(0.98, 0.85, "{} dt={:.2f}".format(i, tshift_best), horizontalalignment='right', transform=ax.transAxes)
-        ax.text(0.01, 0.05, r"$\chi^2: {:.2f}$".format(v.measure), horizontalalignment='left', transform=ax.transAxes,
+        ax.text(0.98, 0.85, f"{i} dt={tshift_best:.2f}", horizontalalignment='right', transform=ax.transAxes)
+        ax.text(0.01, 0.05, rf"$\chi^2: {v.measure:.2f}$", horizontalalignment='left', transform=ax.transAxes,
                 bbox=dict(facecolor='green', alpha=0.3))
         # ax.text(0.9, 0.9, "{:.2f}".format(v.measure), horizontalalignment='right', transform=ax.transAxes,
         # bbox=dict(facecolor='green', alpha=0.3))
@@ -276,8 +278,9 @@ def plot_curves(curves_o, res_models, res_sorted, **kwargs):
 
 
 def plot_curves_vel(curves_o, vels_o, res_models, res_sorted, vels_m, **kwargs):
-    from pystella.rf import light_curve_plot as lcp
     from matplotlib import pyplot as plt
+
+    from pystella.rf import light_curve_plot as lcp
 
     font_size = kwargs.get('font_size', 10)
     linewidth = kwargs.get('linewidth', 2.0)
@@ -306,8 +309,8 @@ def plot_curves_vel(curves_o, vels_o, res_models, res_sorted, vels_m, **kwargs):
 
         tshift_best = v.tshift
         axUbv.text(0.99, 0.94, k, horizontalalignment='right', transform=axUbv.transAxes)
-        axUbv.text(0.98, 0.85, "dt={:.2f}".format(tshift_best), horizontalalignment='right', transform=axUbv.transAxes)
-        axUbv.text(0.01, 0.05, r"$\chi^2: {:.2f}$".format(v.measure), horizontalalignment='left',
+        axUbv.text(0.98, 0.85, f"dt={tshift_best:.2f}", horizontalalignment='right', transform=axUbv.transAxes)
+        axUbv.text(0.01, 0.05, rf"$\chi^2: {v.measure:.2f}$", horizontalalignment='left',
                    transform=axUbv.transAxes,
                    bbox=dict(facecolor='green', alpha=0.3))
 
@@ -334,7 +337,7 @@ def plot_curves_vel(curves_o, vels_o, res_models, res_sorted, vels_m, **kwargs):
         #  Plot Vel
         axVel = axUbv.twinx()
         axVel.set_ylim((0., 29))
-        axVel.set_ylabel('Velocity [{:.0f} km/s]'.format(vnorm/1e5))
+        axVel.set_ylabel(f'Velocity [{vnorm/1e5:.0f} km/s]')
 
         ts_vel = vels_m[k]
         x = ts_vel.Time
@@ -348,7 +351,7 @@ def plot_curves_vel(curves_o, vels_o, res_models, res_sorted, vels_m, **kwargs):
             marker = next(markers_cycler)
             if vel_o.IsErr:
                 yyerr = np.abs(vel_o.Err)/vnorm
-                axVel.errorbar(vel_o.Time, vel_o.V/vnorm, yerr=yyerr, label='{0}'.format(vel_o.Name),
+                axVel.errorbar(vel_o.Time, vel_o.V/vnorm, yerr=yyerr, label=f'{vel_o.Name}',
                                color="blue", ls='',
                                markersize=markersize, fmt=marker, markeredgewidth=2,
                                markerfacecolor='none', markeredgecolor='blue')
@@ -412,7 +415,7 @@ def plot_chi_par(res_sorted, path='./', p=('R', 'M', 'E'), **kwargs):
                 v = [getattr(info, pp) for pp in p]
                 datatt[name] = {"v": v, 'chi': res_chi.measure}
             except KeyError as ex:
-                print("Error for model {}. Message: {} ".format(name, ex))
+                print(f"Error for model {name}. Message: {ex} ")
 
     if len(datatt) == 0:
         print('There are no tt-data for any models.')
@@ -420,7 +423,7 @@ def plot_chi_par(res_sorted, path='./', p=('R', 'M', 'E'), **kwargs):
 
     import matplotlib.pyplot as plt
     font_size = kwargs.get('font_size', 10)
-    markers_cycler = cycle({u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x'}.keys())
+    markers_cycler = cycle({'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x'}.keys())
 
     num = len(p)
     nrow = int(num / 2.1) + 1
@@ -445,6 +448,7 @@ def plot_chi_par(res_sorted, path='./', p=('R', 'M', 'E'), **kwargs):
 
 def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
     from matplotlib import pyplot as plt
+
     from pystella.model.stella import Stella
 
     is_rbf = kwargs.get('is_rbf', True)
@@ -475,20 +479,20 @@ def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
                 if is_not_quiet:
                     if i == 1:
                         print("| %40s |  %7s |  %6s" % ('Model', p[0], p[1]))
-                    print("| {:40s} | ".format(info.Name) + ' '.join("{0:6.2f}".format(vv) for vv in v))
+                    print(f"| {info.Name:40s} | " + ' '.join(f"{vv:6.2f}" for vv in v))
 
                 k = -1
                 for vo in data:
                     k += 1
                     if np.array_equal(v, vo):
                         if is_not_quiet:
-                            print("|   | " + ' '.join("{0:6.2f}".format(vv) for vv in v)
+                            print("|   | " + ' '.join(f"{vv:6.2f}" for vv in v)
                                   + " |  {:40s} | chi_saved={:6.2f}  chi_new={:6.2f}".
                                   format('This is not a unique point', chi[k], res_chi.measure))
                         if res_chi.measure < chi[k]:
                             if is_not_quiet:
                                 print("| %50s | k = %5d  Chi [%7.2f] < [%6.2f]" %
-                                      (info.Name + ' '.join("{0:6.2f}".format(vv) for vv in v),
+                                      (info.Name + ' '.join(f"{vv:6.2f}" for vv in v),
                                        k, res_chi.measure, chi[k]))
                             chi[k] = res_chi.measure
                         break
@@ -497,7 +501,7 @@ def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
                     data.append(v)
                     chi.append(res_chi.measure)
             except KeyError as ex:
-                print("Error for model {}. Message: {} ".format(name, ex))
+                print(f"Error for model {name}. Message: {ex} ")
 
     if len(models) == 0:
         print('There are no tt-data for any models.')
@@ -565,7 +569,7 @@ def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
         def on_pick(event):
             try:
                 ind = event.ind[0]
-                print('{} {}: R={} M={} chi^2={:.2f}'.format(ind, models[ind], x[ind], y[ind], chi[ind]))
+                print(f'{ind} {models[ind]}: R={x[ind]} M={y[ind]} chi^2={chi[ind]:.2f}')
             except AttributeError:
                 pass
 
@@ -587,7 +591,6 @@ def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
         cax = plt.scatter(x, y, s=area, c=chi, cmap='gray', edgecolor='', alpha=0.5)
         plt.colorbar(cax)
     else:
-        from mpl_toolkits.mplot3d import Axes3D
         import matplotlib.pyplot as plt
 
         # # Make data.
@@ -621,6 +624,7 @@ def plot_squared(ax, res_sorted, path='./', p=('R', 'M'), **kwargs):
 
 def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, **kwargs):
     from matplotlib import pyplot as plt
+
     from pystella.model.stella import Stella
 
     is_not_quiet = kwargs.get('is_not_quiet', False)
@@ -646,14 +650,14 @@ def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, *
                     if i == 1:
                         print("| %40s |  %7s |  %6s" % ('Model', p[0], p[1]))
                     # print("| %40s |  %7.2f |  %6.2f" % (info.Name) + v)
-                    print("| {:40s} | ".format(info.Name) + ' '.join("{0:6.2f}".format(vv) for vv in v))
+                    print(f"| {info.Name:40s} | " + ' '.join(f"{vv:6.2f}" for vv in v))
 
                 k = -1
                 for vo in data:
                     k += 1
                     if np.array_equal(v, vo):
                         if is_not_quiet:
-                            print("|   | " + ' '.join("{0:6.2f}".format(vv) for vv in v)
+                            print("|   | " + ' '.join(f"{vv:6.2f}" for vv in v)
                                   + " |  {:40s} | chi_saved={:6.2f}  chi_new={:6.2f}".
                                   format('This is not a unique point', chi[k], res_chi.measure))
                         if res_chi.measure < chi[k]:
@@ -667,7 +671,7 @@ def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, *
                     # y.append(v2)
                     chi.append(res_chi.measure)
             except KeyError as ex:
-                print("Error for model {}. Message: {} ".format(name, ex))
+                print(f"Error for model {name}. Message: {ex} ")
 
     if len(data) == 0:
         print('There are no tt-data for any models.')
@@ -710,7 +714,7 @@ def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, *
             bar.set_label(l)
 
         xlabel_max = np.min(x) + 7. / 4. / C * (np.max(x) - np.min(x))
-        xlabel = ["{:6.0f} R".format(xx) for xx in np.linspace(np.min(x), xlabel_max, 8)]
+        xlabel = [f"{xx:6.0f} R" for xx in np.linspace(np.min(x), xlabel_max, 8)]
         ax.set_xticklabels(xlabel)
         ax.legend(bbox_to_anchor=(1.3, 1.05))
     else:
@@ -724,8 +728,7 @@ def plot_squared_3d(ax, res_sorted, path='./', p=('R', 'M', 'E'), is_rbf=True, *
         N = chi_norm(chi)
         surf = ax.scatter(x, y, z, c=N, cmap=plt.cm.jet)
         # surf = ax.scatter(x, y, z, c=N, cmap="gray")
-        from matplotlib.ticker import LinearLocator
-        from matplotlib.ticker import FormatStrFormatter
+        from matplotlib.ticker import FormatStrFormatter, LinearLocator
 
         ax.yaxis.set_major_locator(LinearLocator(10))
         ax.yaxis.set_major_formatter(FormatStrFormatter('%.0f'))
@@ -746,7 +749,7 @@ def fit_mfl(args, curves_o, bnames, fitter, name, path, t_diff, tlim):
     # light curves
     mdl = ps.Stella(name, path=path)
     if args.is_curve_tt:  # tt
-        print("The curves [UBVRI+bol] was taken from tt-file {}. ".format(name) +
+        print(f"The curves [UBVRI+bol] was taken from tt-file {name}. " +
               "IMPORTANT: distance: 10 pc, z=0, E(B-V) = 0")
         curves_m = mdl.get_tt().read_curves()
         excluded = [bn for bn in curves_m.BandNames if bn not in bnames]
@@ -776,7 +779,7 @@ def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim
     if curves_o is not None:
         mdl = ps.Stella(name, path=path)
         if args.is_curve_tt:  # tt
-            logger.info("The curves [UBVRI+bol] was taken from tt-file {}. ".format(name) +
+            logger.info(f"The curves [UBVRI+bol] was taken from tt-file {name}. " +
                   "IMPORTANT: distance: 10 pc, z=0, E(B-V) = 0")
             curves_m = mdl.get_tt().read_curves()
             excluded = [bn for bn in curves_m.BandNames if bn not in bnames]
@@ -801,13 +804,13 @@ def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim
     try:
         tbl = ps.vel.compute_vel_res_tt(name, path)
         vel_m = ps.vel.VelocityCurve('Vel', tbl['time'], tbl['vel'] / vnorm)
-    except ps.vel.VelocityException as ex:
+    except ps.vel.VelocityException:
         tbl = ps.vel.compute_vel_swd(name, path)
         vel_m = ps.vel.VelocityCurve('Vel', tbl['time'], tbl['vel'] / vnorm)
     if vel_m is None:
         raise ValueError('Problem with vel_m via swd.')
-    logger.debug('{}'.format(np.array2string(vel_m.T)))
-    logger.debug('{}'.format(np.array2string(vel_m.V)))
+    logger.debug(f'{np.array2string(vel_m.T)}')
+    logger.debug(f'{np.array2string(vel_m.V)}')
     # except ValueError as ex:
     #     print(ex)
 
@@ -819,7 +822,7 @@ def fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path, t_diff, tlim
 
     for i in range(Nweight):
         for vel_o in vels_o:
-            key = 'Vel{:d}{}'.format(i, vel_o.Name)
+            key = f'Vel{i:d}{vel_o.Name}'
             tss_m.add(vel_m.copy(name=key))
             tss_o.add(vel_o.copy(name=key))
             logger.debug(f'Nweight= {Nweight}: {key} | {vel_m.Length=} | {vel_o.Length=}')
@@ -843,8 +846,8 @@ def merge_obs(inp, type_el):
 
 
 def arg2names(arg, path, ext):
-    import os
     import fnmatch
+    import os
 
     names = []
     nm = os.path.splitext(os.path.basename(arg))[0]
@@ -856,7 +859,7 @@ def arg2names(arg, path, ext):
             nm = os.path.splitext(os.path.basename(f))[0]
             if os.path.exists(os.path.join(path, nm + ext)):
                 names.append(nm)
-                print('input: {}'.format(nm + ext))
+                print(f'input: {nm + ext}')
     return names
 
 
@@ -940,19 +943,19 @@ def main():
     z = args.redshift
     t_diff = args.t_diff
     if args.distance is not None:
-        logger.info("Fit magnitudes on z={0:F} at distance={1:E}".format(z, args.distance))
+        logger.info(f"Fit magnitudes on z={z:F} at distance={args.distance:E}")
         if z > 0:
-            logger.info("  Cosmology D(z)={0:E} Mpc".format(ps.cosmology_D_by_z(z)))
+            logger.info(f"  Cosmology D(z)={ps.cosmology_D_by_z(z):E} Mpc")
     else:
         distance = 10  # pc
         if z > 0:
             distance = ps.cosmology_D_by_z(z) * 1e6
-            logger.info("Fit magnitudes on z={0:F} with cosmology D(z)={1:E} pc".format(z, distance))
+            logger.info(f"Fit magnitudes on z={z:F} with cosmology D(z)={distance:E} pc")
         args.distance = distance
     if args.is_fit_sigmas:
         logger.info("Fit magnitudes with model uncertainties.")
 
-    logger.info("Color excess E(B-V) ={:f}".format(args.color_excess))
+    logger.info(f"Color excess E(B-V) ={args.color_excess:f}")
 
     # Time limits for models
     tlim = (0, float('inf'))
@@ -999,15 +1002,14 @@ def main():
             curves_m, res, vel_m = fit_mfl_vel(args, curves_o, vels_o, bnames, fitter, name, path,t_diff, tlim)
             vels_m[name] = vel_m
 
-        logger.info("{}: time shift  = {:.2f}+/-{:.4f} Measure: {:.4f} {}".
-              format(name, res.tshift, res.tsigma, res.measure, res.comm))
+        logger.info(f"{name}: time shift  = {res.tshift:.2f}+/-{res.tsigma:.4f} Measure: {res.measure:.4f} {res.comm}")
         # best_tshift = res.tshift
         res_models[name] = curves_m
         res_chi[name] = res
         res_sorted = res_chi
     elif len(names) > 1:
         if args.nodes > 1:
-            logger.info("Run parallel fitting: nodes={}, models  {}".format(args.nodes, len(names)))
+            logger.info(f"Run parallel fitting: nodes={args.nodes}, models  {len(names)}")
             with futures.ProcessPoolExecutor(max_workers=args.nodes) as executor:
                 if vels_o is None:
                     future_to_name = {
@@ -1032,14 +1034,14 @@ def main():
                     else:
                         res_models[name], res, vels_m[name] = data
                         res_chi[name] = res
-                        logger.info("[{}/{}] {:30s} -> {}".format(i, len(names), name, res.comm))
+                        logger.info(f"[{i}/{len(names)}] {name:30s} -> {res.comm}")
         else:
             for i, name in enumerate(names, start=1):
-                txt = "Fitting [{}] for model {:30s}  [{}/{}]".format(fitter.Name, name, i, len(names))
+                txt = f"Fitting [{fitter.Name}] for model {name:30s}  [{i}/{len(names)}]"
                 if args.is_not_quiet:
                     print(txt)
                 else:
-                    sys.stdout.write(u"\u001b[1000D" + txt)
+                    sys.stdout.write("\u001b[1000D" + txt)
                     sys.stdout.flush()
 
                 if vels_o is None:
@@ -1065,15 +1067,15 @@ def main():
         # sort with measure
         res_sorted = OrderedDict(sorted(res_chi.items(), key=lambda kv: kv[1].measure))
     else:
-        logger.error("No any data about models. Path: {}".format(path))
+        logger.error(f"No any data about models. Path: {path}")
         parser.print_help()
         sys.exit(2)
 
     # print results
-    print("\n Results (tshift in range:{:.2f} -- {:.2f}".format(dtshift[0], dtshift[1]))
+    print(f"\n Results (tshift in range:{dtshift[0]:.2f} -- {dtshift[1]:.2f}")
     print("N ||    {:40s} ||{:18s}|| {:10}".format('Model', 'dt+-t_err', 'Measure'))
     for i, (k, v) in enumerate(res_sorted.items(), start=1):
-        print("{} || {:40s} || {:7.2f}+/-{:7.4f} || {:.4f} || {}".format(i, k, v.tshift, v.tsigma, v.measure, v.comm))
+        print(f"{i} || {k:40s} || {v.tshift:7.2f}+/-{v.tsigma:7.4f} || {v.measure:.4f} || {v.comm}")
 
     if len(res_sorted) >= n_best:
         print("len(res_sorted) >= n_best ", len(res_sorted), n_best)
@@ -1090,8 +1092,8 @@ def main():
     best_mdl, res = ps.first(res_sorted.items())
     # res = first(res_sorted.values())[0]
     print("Best fit model:")
-    print("{}: time shift  = {:.2f}+/-{:.4f} Measure: {:.4f}".format(best_mdl, res.tshift, res.tsigma, res.measure))
-    print("{}: ".format(best_mdl), res.comm)
+    print(f"{best_mdl}: time shift  = {res.tshift:.2f}+/-{res.tsigma:.4f} Measure: {res.measure:.4f}")
+    print(f"{best_mdl}: ", res.comm)
 
     # shift observational data
     # curves_o.set_tshift(best_tshift)
@@ -1109,10 +1111,10 @@ def main():
     if args.save_file is not None:
         fsave = args.save_file
         if len(os.path.dirname(fsave)) == 0:
-            fsave = os.path.expanduser("~/{}".format(fsave))
+            fsave = os.path.expanduser(f"~/{fsave}")
         if not fsave.endswith('.pdf'):
             fsave += '.pdf'
-        logger.info("Save plot to {0}".format(fsave))
+        logger.info(f"Save plot to {fsave}")
         fig.savefig(fsave, bbox_inches='tight')
     else:
         from matplotlib import pyplot as plt
@@ -1120,7 +1122,7 @@ def main():
         plt.ion()
         plt.show()
         plt.pause(0.0001)
-        print('')
+        print()
         input("===> Hit <return> to quit")
 
 

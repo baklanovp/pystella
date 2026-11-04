@@ -1,7 +1,5 @@
 import os
 
-from pystella.rf.reddening import ReddeningLaw, LawFitz
-
 __author__ = 'bakl'
 
 supremna_extensions = ('swd', 'res', 'dat', 'ioh', 'eng')
@@ -100,7 +98,7 @@ class Supremna:
         """Print information list about models in the path
         :return: None
        """
-        print('Supremna model: {} path: {}'.format(self.Name, self.path))
+        print(f'Supremna model: {self.Name} path: {self.path}')
         for e in Supremna_extensions:
             fname = os.path.join(self.path, self.name + '.' + e)
             if os.path.isfile(fname):

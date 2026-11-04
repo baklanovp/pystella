@@ -1,9 +1,9 @@
 #!/usr/bin/python
-# -*- coding: utf-8 -*-
 
 import getopt
-import sys, os
-from os.path import basename, isfile, join, dirname
+import os
+import sys
+from os.path import basename, isfile
 
 
 def decrypt_text(crypt_text, dic_key):

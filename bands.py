@@ -2,10 +2,11 @@
 # #!/usr/bin/python3
 
 import os
+
 import numpy as np
 
+from pystella.rf import band
 from pystella.util.phys_var import phys
-import pystella.rf.band as band
 
 try:
     import matplotlib.pyplot as plt
@@ -20,7 +21,6 @@ except ImportError as ex:
     print('  Probably, you should install module: {}'.format('matplotlib'))
     #    print(ex)
     plt = None
-    pass
 
 __author__ = 'bakl'
 
@@ -110,7 +110,7 @@ def plot_bands(bands, color_dic=None, is_norm=False, is_save=False):
     plt.grid(linestyle=':')
     if is_save:
         fplot = os.path.expanduser("~/band_{0}.pdf".format('-'.join(bands)))
-        print("Save plot to {0}".format(fplot))
+        print(f"Save plot to {fplot}")
         plt.savefig(fplot, bbox_inches='tight')
     else:
         plt.show()

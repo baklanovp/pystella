@@ -6,8 +6,9 @@ import sys
 from itertools import cycle
 
 import numpy as np
+
 import pystella as ps
-        
+
 try:
     import matplotlib.pyplot as plt
 except ImportError as ex:
@@ -18,7 +19,6 @@ except ImportError as ex:
     print('  Probably, you should install module: {}'.format('matplotlib'))
     #    print(ex)
     plt = None
-    pass   
 
 __author__ = 'bakl'
 
@@ -33,21 +33,22 @@ mpl_logger.setLevel(logging.ERROR)
 
 def make_cartoon(eng, times, engnorm, is_legend, fout=None, **kwargs):
     import subprocess
+
     import matplotlib.pyplot as plt
 
     time = np.ma.masked_outside(eng.Times, times[0], times[-1])
     # time = np.exp(np.linspace(np.log(times[0]), np.log(times[-1]), 50))
     for i, t in enumerate(time.compressed()):
         fig = plot_eng_details(eng, times=[t], engnorm=engnorm, is_legend=is_legend, **kwargs)
-        fsave = os.path.expanduser("img{0}{1:04d}.png".format(eng.Name, i))
-        print("Save plot to {0} at t={1}".format(fsave, t))
+        fsave = os.path.expanduser(f"img{eng.Name}{i:04d}.png")
+        print(f"Save plot to {fsave} at t={t}")
         fig.savefig(fsave, bbox_inches='tight')
         plt.close(fig)
         plt.clf()
     if fout is None:
-        fout = 'video_{0}.mp4'.format(eng.Name)
-    print("Convert images to movie: {0}".format(fout))
-    subprocess.call("convert -delay 1x2 -quality 100 img*.png {0}".format(fout), shell=True)
+        fout = f'video_{eng.Name}.mp4'
+    print(f"Convert images to movie: {fout}")
+    subprocess.call(f"convert -delay 1x2 -quality 100 img*.png {fout}", shell=True)
     print("Done")
     # os.subprocess.call("ffmpeg -f image2 -r 1/5 -i img%04d.png -vcodec mpeg4 -y {}".format(fout), shell=False)
 
@@ -82,7 +83,7 @@ def get_parser(times='41:75:150:300'):
                         type=str,
                         default=times,
                         dest="times",
-                        help="Plot shock wave snap for selected time moments. Default: {}".format(times))
+                        help=f"Plot shock wave snap for selected time moments. Default: {times}")
     parser.add_argument('--ylim_par',
                         required=False,
                         type=str,
@@ -140,7 +141,7 @@ def plot_eng_details(eng, times, **kwargs):
     plt.matplotlib.rcParams.update({'font.size': font_size})
     # plot radius column
     for i, t in enumerate(times):
-        axeng = fig.add_subplot(nrow, ncol, ncol * i + 1, label='radius {}'.format(i))
+        axeng = fig.add_subplot(nrow, ncol, ncol * i + 1, label=f'radius {i}')
         axes1.append(axeng)
         legmask = supr_eng.LEGEND_MASK_None
         if is_legend and i == 0:
@@ -252,7 +253,7 @@ def main():
                 fsave = os.path.expanduser("~/reng_{0}_t{1}.pdf".format(name, str.replace(args.times, ':', '-')))
         #  Save the figure or show
     if fsave is not None:
-        print("Save plot to {0}".format(fsave))
+        print(f"Save plot to {fsave}")
         fig.savefig(fsave, bbox_inches='tight')
     else:
         # plt.ion()

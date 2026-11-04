@@ -21,7 +21,7 @@ class TestTau(unittest.TestCase):
 
         self.assertEqual(len(se), len(times),
                          "Error in find_start_end_blocks: len(se)=len(times), "
-                         "but should be len(se)= {}, but len(times)= {}".format(len(se), len(times)))
+                         f"but should be len(se)= {len(se)}, but len(times)= {len(times)}")
 
     def test_load(self):
         nzon = 100

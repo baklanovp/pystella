@@ -1,6 +1,7 @@
-import numpy as np
-import os
 import logging
+import os
+
+import numpy as np
 
 from pystella.util.phys_var import phys
 
@@ -103,7 +104,7 @@ class SupremnaShockWaveDetail:
     def evolution(self, var, nz):
         """Return the time evolution VAR in zone NZ"""
         if nz < 1 or nz > self.Nzon:
-            raise ValueError('NZ should be in range: 0 - {}'.format(self.Nzon))
+            raise ValueError(f'NZ should be in range: 0 - {self.Nzon}')
 
         if var not in vars(BlockSwd):
             raise ValueError('var should be property of BlockSwd, like Zon, M, R, Vel, T, Trad, Rho, Lum, Cappa, M')
@@ -301,19 +302,19 @@ def plot_swd(axs, b, **kwargs):
         axpar.plot(x, y2, color='red', ls=ls, label=r'$\log(Ti)$')
     else:
         y2 = b.Te / tnorm
-        axpar.plot(x, y2, color='green', ls=ls, label='Te{0:d}'.format(int(np.log10(tnorm))))
+        axpar.plot(x, y2, color='green', ls=ls, label=f'Te{int(np.log10(tnorm)):d}')
         y2 = b.Ti / tnorm
-        axpar.plot(x, y2, color='red', ls=ls, label='Ti{0:d}'.format(int(np.log10(tnorm))))
+        axpar.plot(x, y2, color='red', ls=ls, label=f'Ti{int(np.log10(tnorm)):d}')
 
     y2 = np.ma.log10(b.Pe) - np.log10(pressnorm)
     y22 = np.ma.log10(b.Pi) - np.log10(pressnorm)
     # print('Pe: ', y2)
     # print('Pi: ', y22)
-    axpar.plot(x, y2, color='brown', ls=':', label=r'$Pe_{{{0:d}}}$'.format(int(np.log10(pressnorm))))
-    axpar.plot(x, y22, color='orange', ls=ls, label=r'$Pi_{{{0:d}}}$'.format(int(np.log10(pressnorm))))
+    axpar.plot(x, y2, color='brown', ls=':', label=rf'$Pe_{{{int(np.log10(pressnorm)):d}}}$')
+    axpar.plot(x, y22, color='orange', ls=ls, label=rf'$Pi_{{{int(np.log10(pressnorm)):d}}}$')
 
     y2 = b.V / vnorm
-    axpar.plot(x, y2, color='blue', ls=ls, label=r'$V_{{{0:d}}}$'.format(int(np.log10(vnorm))))
+    axpar.plot(x, y2, color='blue', ls=ls, label=rf'$V_{{{int(np.log10(vnorm)):d}}}$')
 
     if legmask & LEGEND_MASK_Rho:
         axrho.legend(loc=1, prop={'size': 8}, frameon=is_frameon, handlelength=2.5)

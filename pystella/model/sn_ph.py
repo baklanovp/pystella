@@ -1,5 +1,7 @@
 import os
+
 import numpy as np
+
 from pystella.rf.spectrum import SeriesSpectrum, Spectrum
 
 

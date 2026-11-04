@@ -2,17 +2,16 @@
 
 import logging
 import os
-from itertools import cycle
-import h5py
+import sys
 
 import numpy as np
+
 import pystella as ps
 
-import sys
 try:
-    import matplotlib.pyplot as plt
-    import matplotlib.cm as cm
     import matplotlib.colors as mcolors
+    import matplotlib.pyplot as plt
+    from matplotlib import cm
 except ImportError:
     plt = None
     mcolors, cm = None, None
@@ -77,7 +76,7 @@ def hdf2presn(fnameh5, idx_time):
     
     abn_elements = ps.PreSN.stl_elements
     # Load 
-    snh5 = ps.H5Stella(fnameh5)         # 
+    snh5 = ps.H5Stella(fnameh5)
     print(snh5.Name)
     hyd = snh5.Hyd
     print(hyd.Attrs)
@@ -146,15 +145,15 @@ def hdf2presn(fnameh5, idx_time):
 def presn_save_hyd(fname, eve):
     f = fname + '.abn'
     if eve.write_abn(f, is_header=True):
-        print(" abn has been saved to {}".format(f))
+        print(f" abn has been saved to {f}")
     else:
-        print("Error with abn saving to {}".format(f))
+        print(f"Error with abn saving to {f}")
     # f = fname + '.eve.hyd'
     f = fname + '.hyd'
     if eve.write_hyd(f):
-        print(" hyd has been saved to {}".format(f))
+        print(f" hyd has been saved to {f}")
     else:
-        print("Error with hyd saving to {}".format(f))
+        print(f"Error with hyd saving to {f}")
 
 
 def plot_density(hyd, idx_time=None):
@@ -224,14 +223,13 @@ def main():
         parser.print_help()
         sys.exit(2)
 
-    #
     path, fname = os.path.split(ps.first(names))
     if len(path) == 0:
         path = pathDef
     fname_full = os.path.join(path, fname)            
     # name = fname.replace('.h5', '')  # remove extension
 
-    snh5 = ps.H5Stella(fname_full)         # 
+    snh5 = ps.H5Stella(fname_full)
     hyd = snh5.Hyd
     times = np.asarray(hyd.Time)
 
@@ -255,17 +253,17 @@ def main():
     # if time < 0:
     #     idx_time = -1
 
-    print("Loading h5-data from {} at t= {:12.4f} [idx={}]".format(fname_full, time, idx_time))        
+    print(f"Loading h5-data from {fname_full} at t= {time:12.4f} [idx={idx_time}]")        
     
     if args.is_plot_rho:
         plot_density(hyd, idx_time=idx_time)
 
     if args.is_save_hyd:
-        print("Save h5-data to hyd&abn format at t= {:12.4f} [idx={}]".format(time, idx_time))        
+        print(f"Save h5-data to hyd&abn format at t= {time:12.4f} [idx={idx_time}]")        
         presn = hdf2presn(fname_full, idx_time=idx_time)
         # ax = presn.plot_chem(ylim=(1e-12, 1.))
         # plt.show()
-        fname = '~/{}_t{:.0f}'.format(presn.Name, time)
+        fname = f'~/{presn.Name}_t{time:.0f}'
         fname = os.path.expanduser(fname)
         presn_save_hyd(fname,presn)
 

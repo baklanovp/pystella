@@ -1,5 +1,6 @@
-import numpy as np
 import unittest
+
+import numpy as np
 
 import pystella as ps
 
@@ -135,7 +136,6 @@ class TestLightCurve(unittest.TestCase):
             ax.plot(lc.Time, lc.Mag, label=lc.Band.Name, color=color, linewidth=2, ls=':')
 
         ax.invert_yaxis()
-        #
         ax.legend()
         # ax.set_ylim(-14, -24)
         plt.show()
@@ -151,7 +151,7 @@ class TestSetLightCurve(unittest.TestCase):
             curves.add(lc_create(b))
 
         self.assertCountEqual(bands, curves.BandNames,
-                              msg="Error for band names.\n \ Now band is %s but  lc.Band.Name is  %s."
+                              msg="Error for band names.\n \\ Now band is %s but  lc.Band.Name is  %s."
                                   % (' '.join(bands), ' '.join(curves.BandNames)))
 
     def test_SetLightCurve_save_true(self):

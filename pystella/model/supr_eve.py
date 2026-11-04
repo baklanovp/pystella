@@ -1,6 +1,8 @@
 import logging
-import numpy as np
 import os
+
+import numpy as np
+
 from pystella.model.sn_eve import PreSN
 from pystella.util.phys_var import phys
 

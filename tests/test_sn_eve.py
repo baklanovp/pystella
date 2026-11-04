@@ -1,13 +1,12 @@
 import os
-from os.path import dirname, abspath, join
 import unittest
-import matplotlib.pyplot as plt
+from os.path import abspath, dirname, join
 
+import matplotlib.pyplot as plt
 import numpy as np
 
-from pystella.model import snec
 import pystella as ps
-from pystella.model import sn_eve
+from pystella.model import sn_eve, snec
 from pystella.model.sn_eve import PreSN
 
 __author__ = 'bakl'
@@ -50,7 +49,7 @@ class SnEveTests(unittest.TestCase):
         for el, m in presn.mass_tot_el().items():
             m = m / ps.phys.M_sun
             m1 = presn.mass_tot_el(el) / ps.phys.M_sun
-            print("{:4s}: {:.3e} df:  {:.3e}".format(el, m, m1))
+            print(f"{el:4s}: {m:.3e} df:  {m1:.3e}")
             s += m
             s1 += m1
         print(f"Total: {s} dm: {s1}    {presn.m_tot / ps.phys.M_sun - presn.m_core / ps.phys.M_sun}")
@@ -80,12 +79,11 @@ class SnEveTests(unittest.TestCase):
         evenew = eve.cut(start=s, end=e)
 
         self.assertEqual(evenew.nzon, e - s,
-                         "Cut PreSn: you have {} zone, but it should be {}".format(evenew.nzon, e - s))
+                         f"Cut PreSn: you have {evenew.nzon} zone, but it should be {e - s}")
         self.assertEqual(eve.m[s], evenew.m[0],
-                         "Mass PreSn: you have the first zone where old mass {} = new {}".
-                         format(eve.m[s], evenew.m[0]))
+                         f"Mass PreSn: you have the first zone where old mass {eve.m[s]} = new {evenew.m[0]}")
         self.assertEqual(eve.m[e - 1], evenew.m[-1],
-                         "Mass PreSn: you have the last zone where old mass {} = new {}".format(eve.m[e], evenew.m[-1]))
+                         f"Mass PreSn: you have the last zone where old mass {eve.m[e]} = new {evenew.m[-1]}")
 
     def test_presn_reshape(self):
         name = 'u50fenv'
@@ -95,23 +93,20 @@ class SnEveTests(unittest.TestCase):
         # for same size must be the same
         evenew = eve.reshape(nz=eve.nzon)
         self.assertEqual(evenew.nzon, eve.nzon,
-                         "Reshape PreSn: you have {} zone, but it should be {}".format(eve.nzon, eve.nzon))
+                         f"Reshape PreSn: you have {eve.nzon} zone, but it should be {eve.nzon}")
         # todo check range for Rho, V, T
         for k in (0, -1):
             self.assertAlmostEqual(eve.m[k]/evenew.m[k], 1.,
-                                   msg="Mass PreSn: you have the [{}] zone where old mass {} = new {}".
-                                   format(k, eve.m[k], evenew.m[k]))
+                                   msg=f"Mass PreSn: you have the [{k}] zone where old mass {eve.m[k]} = new {evenew.m[k]}")
             self.assertAlmostEqual(eve.r[k]/evenew.r[k], 1.,
-                                   msg="Radius PreSn: you have the [{}] zone where old r {} = new {}".
-                                   format(k, eve.r[k], evenew.r[k]))
+                                   msg=f"Radius PreSn: you have the [{k}] zone where old r {eve.r[k]} = new {evenew.r[k]}")
             self.assertAlmostEqual(eve.rho[k]/evenew.rho[k], 1.,
-                                   msg="Density PreSn: you have the [{}] zone where old rho {} = new {}".
-                                   format(k, eve.rho[k], evenew.rho[k]))
+                                   msg=f"Density PreSn: you have the [{k}] zone where old rho {eve.rho[k]} = new {evenew.rho[k]}")
         nzon = 500
         nstart = 309
         evenew = eve.reshape(nz=nzon, start=nstart, end=None)
         self.assertEqual(evenew.nzon, nstart + nzon,
-                         "Reshape PreSn: you have {} zone, but it should be {}".format(eve.nzon, nstart + nzon))
+                         f"Reshape PreSn: you have {eve.nzon} zone, but it should be {nstart + nzon}")
         evenew.plot_chem()
         plt.show()
 
@@ -126,7 +121,7 @@ class SnEveTests(unittest.TestCase):
 
         ii = np.arange(evenew.nzon)
         if not np.all(np.diff(evenew.m) > 0.):
-            print("Not np.all(np.diff(evenew.m) > 0.): {}".format(ii[np.diff(evenew.m) < 0.]))
+            print(f"Not np.all(np.diff(evenew.m) > 0.): {ii[np.diff(evenew.m) < 0.]}")
         self.assertTrue(np.all(np.diff(evenew.m) > 0.), " Any M[i] < M[i+1]")
         self.assertTrue(np.all(np.diff(evenew.r) > 0.), " Any R[i] < R[i+1]")
 

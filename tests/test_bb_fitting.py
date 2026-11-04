@@ -1,11 +1,11 @@
-import numpy as np
 import unittest
+
+import numpy as np
+import pylab as plt
 from scipy.optimize import curve_fit
 
-import pylab as plt
-
 import pystella.rf.rad_func as rf
-import pystella.rf.spectrum as spectrum
+from pystella.rf import spectrum
 
 __author__ = 'bakl'
 
@@ -62,7 +62,7 @@ class TestSpectrumFitting(unittest.TestCase):
         print('  Tbb = %.2f K' % self.sp.T)
 
         print('Parameters of best-fitting model:')
-        print("  T = {} +/- {} K".format(Tbest, sigmaT))
+        print(f"  T = {Tbest} +/- {sigmaT} K")
 
         # Tcol = self.sp.temp_color
         ybest = np.pi * rf.planck(freq, Tbest, inp="Hz", out="freq")
@@ -75,5 +75,5 @@ class TestSpectrumFitting(unittest.TestCase):
         plt.show()
 
         self.assertAlmostEqual(Tbest, self.sp.T,
-                               msg="For planck  Tcolor [{:,f}] should be equal sp.T [{:,f}].".format(Tbest, self.sp.T),
+                               msg=f"For planck  Tcolor [{Tbest:,f}] should be equal sp.T [{self.sp.T:,f}].",
                                delta=Tbest * 0.01)

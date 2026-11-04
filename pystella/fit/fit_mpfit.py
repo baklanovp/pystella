@@ -1,10 +1,10 @@
-import numpy as np
 import logging
+
+import numpy as np
+from scipy.interpolate import InterpolatedUnivariateSpline
 
 from pystella.fit import mpfit
 from pystella.fit.fit_lc import FitLc, FitLcResult
-from scipy.interpolate import InterpolatedUnivariateSpline
-
 
 logger = logging.getLogger(__name__)
 # logger.setLevel(logging.INFO)
@@ -103,8 +103,7 @@ class FitMPFit(FitLc):
         fit_result.tshift = tshift
         fit_result.tsigma = tsigma
         fit_result.measure = result.fnorm / result.dof
-        fit_result.comm = 'mpfit: status={:2d} niter={:3d} fnorm={:.2f} err= {:.3f}+-{:.4f}'. \
-            format(result.status, result.niter, result.fnorm, err, errsig)
+        fit_result.comm = f'mpfit: status={result.status:2d} niter={result.niter:3d} fnorm={result.fnorm:.2f} err= {err:.3f}+-{errsig:.4f}'
         #        fit_result.comm = 'The value of the summed squared residuals for the returned parameter values.'
         logger.debug("The final params are: tshift=%f tsigma=%f" % (tshift, tsigma))
         logger.debug(f'   {fit_result.comm}')
@@ -295,7 +294,7 @@ class FitMPFit(FitLc):
             dum, r = least_sq([x['value'] for x in parinfo], None)  # just return the weight diff
             r = np.array(r)
             chi2 = np.sum(r ** 2)
-            logger.warn("No fit: only run least_sq: len(r)={}  chi2={}".format(len(r), chi2))
+            logger.warning(f"No fit: only run least_sq: len(r)={len(r)}  chi2={chi2}")
 
             res = {'dt': None, 'dtsig': None, 'dm': None, 'dmsig': None, 'chi2': chi2, 'dof': len(r)}
             return res
@@ -477,7 +476,7 @@ class FitMPFit(FitLc):
             dum, r = least_sq([x['value'] for x in parinfo], None)  # just return the weight diff
             r = np.array(r)
             chi2 = np.sum(r ** 2)
-            logger.warn("No fit: only run least_sq: len(r)={}  chi2={}".format(len(r), chi2))
+            logger.warning(f"No fit: only run least_sq: len(r)={len(r)}  chi2={chi2}")
 
             res = {'dt': None, 'dtsig': None, 'dm': None, 'dmsig': None, 'chi2': chi2, 'dof': len(r)}
             return res
@@ -527,7 +526,7 @@ class FitMPFit(FitLc):
             res['errsig'] = errsig
             if self.is_info:
                 for i, bname in enumerate(bnames):
-                    print("The sigma_{}= {} +- {}".format(bname, err[i], errsig[i]))
+                    print(f"The sigma_{bname}= {err[i]} +- {errsig[i]}")
 
         fit_result = FitLcResult()
         fit_result.tshift = res['dt']
@@ -614,7 +613,7 @@ class FitMPFit(FitLc):
             r = np.array(r)
             chi2 = np.sum(r ** 2)
             if self.is_info:
-                print("No fit: only run least_sq: len(r)={}  chi2={}".format(len(r), chi2))
+                print(f"No fit: only run least_sq: len(r)={len(r)}  chi2={chi2}")
 
             res = {'dt': None, 'dtsig': None, 'dm': None, 'dmsig': None, 'chi2': chi2, 'dof': len(r)}
             return res

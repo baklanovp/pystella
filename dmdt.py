@@ -2,14 +2,14 @@
 # #!/usr/bin/python3
 
 import getopt
-import numpy as np
 import os
 import sys
-from os.path import isfile, join, dirname
-from scipy import interpolate
+from os.path import dirname, isfile, join
 
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib import gridspec
+from scipy import interpolate
 
 import pystella.rf.rad_func as rf
 from pystella.model.stella import Stella
@@ -21,10 +21,10 @@ ROOT_DIRECTORY = dirname(dirname(os.path.abspath(__file__)))
 
 _colors = ["blue", "cyan", "brown", 'darkseagreen', 'tomato', 'olive', 'orange',
            'skyblue', 'darkviolet']
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = markers.keys()
 
 
@@ -57,7 +57,7 @@ def plot_dmdt(models_dic, bands, is_time_points=True):
             if is_time_points:
                 integers = [np.abs(z - t).argmin() for t in t_points]  # set time points
                 for (X, Y, Z) in zip(x[integers], y[integers], z[integers]):
-                    ax.annotate('{:.0f}'.format(Z), xy=(X, Y), xytext=(-10, 20), ha='right',
+                    ax.annotate(f'{Z:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                 textcoords='offset points', color=bcolor,
                                 arrowprops=dict(arrowstyle='->', shrinkA=0))
 

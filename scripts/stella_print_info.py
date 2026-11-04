@@ -1,19 +1,18 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 import fnmatch
 import getopt
 import os
 import sys
 from os import listdir
-from os.path import isfile, join, dirname
+from os.path import dirname, isfile, join
 
 import pandas as pd
 
 ROOT_DIRECTORY = dirname(dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIRECTORY)
 
-from pystella.model.stella import Stella
 from pystella.model.sn_res import StellaResInfo
+from pystella.model.stella import Stella
 
 __author__ = 'bakl'
 
@@ -33,7 +32,7 @@ class PrintDF:
     def tex(df, columns, lend=''):
         frm_header = " \\mbox{{Name}} " + " & \\mbox{{{:s}}} " * (len(columns)-1)
         print(frm_header.format(*columns[1:]))
-        frm = " \\mbox{{{:s}}} " + "&  {:6.2f} " * (len(columns) - 1) + " \\\ {:s} "
+        frm = " \\mbox{{{:s}}} " + "&  {:6.2f} " * (len(columns) - 1) + " \\\\ {:s} "
         for i, r in df.iterrows():
             # print(r['name'])
             s = frm.format(*([r[n] for n in columns] + [lend]))

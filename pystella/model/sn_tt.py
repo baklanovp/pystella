@@ -1,10 +1,11 @@
 import logging
-import numpy as np
 import os
 import re
 
+import numpy as np
+
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 
 __author__ = 'bakl'
 
@@ -66,7 +67,7 @@ class StellaTt:
 
     def read_curves(self):
         block = self.load()
-        header = 'Mbol MU MB MV MI MR'.split()
+        header = ['Mbol', 'MU', 'MB', 'MV', 'MI', 'MR']
         curves = SetLightCurve(self.name)
         time = block['time']
         for col in header:
@@ -80,7 +81,7 @@ class StellaTt:
         block = self.load(ext='gri', line_header=1)
         # header = 'L_bol    Mu        MB    Mg         Mr         Mi'.split()
         # header = 'MB    MV'.split()
-        header = 'L_bol    Mu        MB   MV    Mg    Mr Mi  J  H  K '.split()
+        header = ['L_bol', 'Mu', 'MB', 'MV', 'Mg', 'Mr', 'Mi', 'J', 'H', 'K']
         # header = 'MB        MV '.split()
         # header = 'L_bol   L_ubvgri      Mu        MB        MV       Mg         Mr         Mi'.split()
         curves = SetLightCurve(self.name)
@@ -176,7 +177,7 @@ class StellaTtInfo:
     def tex(self, o=None, lend=''):
         # print "INFO %s" % self.name
         # print " %40s: R = %7.2f M = %6.2f E = %6.2f " % (self.name, self.R, self.M, self.E)
-        s = " \\mbox{%s} &  %7.2f &  %6.2f & %6.2f \\\ %s " % (self._name, self.R, self.M, self.E, lend)
+        s = " \\mbox{%s} &  %7.2f &  %6.2f & %6.2f \\\\ %s " % (self._name, self.R, self.M, self.E, lend)
         if o is not None and o:
             return s
         else:

@@ -58,7 +58,7 @@ class phys:
         return 5.*math.log10(d) - 5.
 
     @staticmethod
-    def MD2dist(md):  # 
+    def MD2dist(md):
         """Takes module distance and return the distance in pc"""
         return 10.0**((md + 5.) / 5.)
 
@@ -105,8 +105,8 @@ def cosmology_D_by_z(z, H0=67.7, Omega_m=0.31, Omega_e=0.69):
     D : float
         Distance [Mpc]
     """
-    from scipy.integrate import quad
     import numpy as np
+    from scipy.integrate import quad
 
     c = 2.998e5
     D = (1. + z) * c / H0 * \

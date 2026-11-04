@@ -1,12 +1,11 @@
-import numpy as np
-import matplotlib.pyplot as plt
 import unittest
 
 import gptools
+import matplotlib.pyplot as plt
+import numpy as np
 
 from plugin import sn1999em, snrefsdal
 from pystella.rf import band
-from pystella.rf.lc import LightCurve
 
 __author__ = 'bakl'
 
@@ -14,7 +13,8 @@ __author__ = 'bakl'
 class TestFitGaussianProcess(unittest.TestCase):
     def test_GP_example(self):
         from sklearn.gaussian_process import GaussianProcessRegressor
-        from sklearn.gaussian_process.kernels import RBF, ConstantKernel as C
+        from sklearn.gaussian_process.kernels import RBF
+        from sklearn.gaussian_process.kernels import ConstantKernel as C
 
         np.random.seed(1)
 
@@ -46,9 +46,9 @@ class TestFitGaussianProcess(unittest.TestCase):
         # Plot the function, the prediction and the 95% confidence interval based on
         # the MSE
         fig = plt.figure()
-        plt.plot(x, f(x), 'r:', label=u'$f(x) = x\,\sin(x)$')
-        plt.plot(X, y, 'r.', markersize=10, label=u'Observations')
-        plt.plot(x, y_pred, 'b-', label=u'Prediction')
+        plt.plot(x, f(x), 'r:', label=r'$f(x) = x\,\sin(x)$')
+        plt.plot(X, y, 'r.', markersize=10, label='Observations')
+        plt.plot(x, y_pred, 'b-', label='Prediction')
         plt.fill(np.concatenate([x, x[::-1]]),
                  np.concatenate([y_pred - 1.9600 * sigma,
                                  (y_pred + 1.9600 * sigma)[::-1]]),
@@ -81,9 +81,9 @@ class TestFitGaussianProcess(unittest.TestCase):
 
         # Plot the function, the prediction and the 95% confidence interval based on
         # the MSE
-        plt.plot(x, f(x), 'r:', label=u'$f(x) = x\,\sin(x)$')
-        plt.errorbar(X.ravel(), y, dy, fmt='r.', markersize=10, label=u'Observations')
-        plt.plot(x, y_pred, 'b-', label=u'Prediction')
+        plt.plot(x, f(x), 'r:', label=r'$f(x) = x\,\sin(x)$')
+        plt.errorbar(X.ravel(), y, dy, fmt='r.', markersize=10, label='Observations')
+        plt.plot(x, y_pred, 'b-', label='Prediction')
         plt.fill(np.concatenate([x, x[::-1]]),
                  np.concatenate([y_pred - 1.9600 * sigma,
                                  (y_pred + 1.9600 * sigma)[::-1]]),
@@ -252,7 +252,6 @@ class TestFitGaussianProcess(unittest.TestCase):
 
     def test_scikit_GP_SNRefsdal(self):
         from sklearn.gaussian_process import GaussianProcessRegressor
-        from sklearn.gaussian_process.kernels import RBF, ConstantKernel as C
 
         # add data
         dm = -29.38  # D = 7.5e6 pc
@@ -318,7 +317,6 @@ class TestFitGaussianProcess(unittest.TestCase):
 
     def test_GP_brownian_motion(self):
         from sklearn.gaussian_process import GaussianProcessRegressor
-        from sklearn.gaussian_process.kernels import RBF, ConstantKernel as C
 
         # add data
         t = np.linspace(0, 10, 100)

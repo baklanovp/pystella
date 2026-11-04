@@ -1,6 +1,6 @@
 import re
 import unittest
-from os.path import dirname, abspath, join
+from os.path import abspath, dirname, join
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -62,13 +62,13 @@ class TestStellaTt(unittest.TestCase):
         info.show()
 
         tmp = 500.
-        self.assertEquals(info.R, tmp, "Radius [%f] should be %f" % (info.R, tmp))
+        self.assertEqual(info.R, tmp, "Radius [%f] should be %f" % (info.R, tmp))
 
         tmp = 15.
-        self.assertEquals(info.M, tmp, "Mass [%f] should be %f" % (info.M, tmp))
+        self.assertEqual(info.M, tmp, "Mass [%f] should be %f" % (info.M, tmp))
 
         tmp = 1.2
-        self.assertEquals(info.E, tmp, "Ebstht [%f] should be %f" % (info.E, tmp))
+        self.assertEqual(info.E, tmp, "Ebstht [%f] should be %f" % (info.E, tmp))
 
     def test_tt_vs_ph(self):
         curves_tt = self.tt.read_curves()

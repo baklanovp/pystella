@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 
-import os
-from os.path import dirname, abspath
+import logging
 
 # matplotlib.use("Agg")
 # matplotlib.rcParams['backend'] = "TkAgg"
 # matplotlib.rcParams['backend'] = "Qt4Agg"
 import math
+import os
+from os.path import abspath, dirname
+
 import pystella as ps
-
-import logging
-
 
 mpl_logger = logging.getLogger('matplotlib')
 mpl_logger.setLevel(logging.ERROR)
@@ -248,10 +247,10 @@ def curves_by_ext(fname, t_diff, path, z, ebv, magnification, distance, bnames):
 
 
 def main(name=None, model_ext='.ph'):
-    import sys
-    import os
-    import getopt
     import fnmatch
+    import getopt
+    import os
+    import sys
 
     is_quiet = False
     is_save_mags = False
@@ -443,13 +442,13 @@ def main(name=None, model_ext='.ph'):
     if distance is None:
         if z > 0:
             distance = ps.cosmology_D_by_z(z) * 1e6
-            print("Plot magnitudes on z={0:F} with D(z)={1:E} pc (cosmological)".format(z, distance))
+            print(f"Plot magnitudes on z={z:F} with D(z)={distance:E} pc (cosmological)")
         else:
             distance = 10  # pc
     else:
-        print("Plot magnitudes on z={0:F} at distance={1:E}".format(z, distance))
+        print(f"Plot magnitudes on z={z:F} at distance={distance:E}")
         if z > 0:
-            print("  Cosmology D(z)={0:E} Mpc".format(ps.cosmology_D_by_z(z)))
+            print(f"  Cosmology D(z)={ps.cosmology_D_by_z(z):E} Mpc")
 
     # Run models
     if len(fnames) > 0:
@@ -467,7 +466,7 @@ def main(name=None, model_ext='.ph'):
                     vels = ps.vel.compute_vel_res_tt(name, path, z=z,
                                                      is_info=False, is_new_std='old' not in vel_mode.lower())
                 else:
-                    raise ValueError('This mode [{}] for velocity is not supported'.format(vel_mode))
+                    raise ValueError(f'This mode [{vel_mode}] for velocity is not supported')
 
                 if vels is None:
                     sys.exit("Error: no data for: %s in %s" % (name, path))
@@ -490,11 +489,11 @@ def main(name=None, model_ext='.ph'):
                 if fname_out is None:
                     fname_out = os.path.join(path, curves.Name)
                     if z > 0.:
-                        fname_out = '{}_Z{:.2g}'.format(fname_out, z)
+                        fname_out = f'{fname_out}_Z{z:.2g}'
                     if distance > 10.:
-                        fname_out = '{}_D{:.2e}'.format(fname_out, distance)
+                        fname_out = f'{fname_out}_D{distance:.2e}'
                     if e > 0:
-                        fname_out = '{}_E{:0.2g}'.format(fname_out, e)
+                        fname_out = f'{fname_out}_E{e:0.2g}'
                     if is_lum: 
                         fname_out = '{}{}'.format(fname_out, '.lum')
                     else:
@@ -502,14 +501,14 @@ def main(name=None, model_ext='.ph'):
 
                 if is_lum:
                     if ps.lcf.lums_save(curves, fname_out):
-                        print("Luminosities of {} have been saved to {}".format(curves.Name, fname_out))
+                        print(f"Luminosities of {curves.Name} have been saved to {fname_out}")
                     else:
-                        print("Error with Luminosities saved to {}".format(curves.Name, fname))
+                        print(f"Error with Luminosities saved to {curves.Name}")
                 else:
                     if ps.lcf.curves_save(curves, fname_out):
-                        print("Magnitudes of {} have been saved to {}".format(curves.Name, fname_out))
+                        print(f"Magnitudes of {curves.Name} have been saved to {fname_out}")
                     else:
-                        print("Error with Magnitudes saved to {}".format(curves.Name, fname))
+                        print(f"Error with Magnitudes saved to {curves.Name}")
         # plot
         elif not is_quiet:
             if opt_grid in view_opts[1:]:

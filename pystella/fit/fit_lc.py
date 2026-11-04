@@ -63,46 +63,46 @@ class FitLc:
         elif len(theta) == 2 + nb:
             return FitLc.thetaDtDm2arr(theta, nb)
 
-        raise (ValueError("Len(theta) is not in [{},{}].".format(nb+1, nb+2), theta))
+        raise (ValueError(f"Len(theta) is not in [{nb+1},{nb+2}].", theta))
 
     @staticmethod
     def thetaDt2arr(theta, nb):
         if len(theta) != 1+nb:
-            raise (ValueError("Len(theta) is not {}.".format(1+nb), theta))
+            raise (ValueError(f"Len(theta) is not {1+nb}.", theta))
         return theta[0], theta[1:]
 
     @staticmethod
     def thetaDtDm2arr(theta, nb):
         if len(theta) != 2+nb:
-            raise (ValueError("Len(theta) is not {}.".format(2 + nb), theta))
+            raise (ValueError(f"Len(theta) is not {2 + nb}.", theta))
         return theta[0], theta[1], theta[2:]
 
     @staticmethod
     def thetaDtNames(bnames):
         res = ['dt']
         for j, bn in enumerate(bnames):
-            res.append('sig_{}'.format(bn))
+            res.append(f'sig_{bn}')
         return tuple(res)
 
     @staticmethod
     def thetaDtDmNames(bnames):
         res = ['dt', 'dm0']
         for j, bn in enumerate(bnames):
-            res.append('sig_{}'.format(bn))
+            res.append(f'sig_{bn}')
         return tuple(res)
 
     @staticmethod
     def print_thetaDt(theta, bnames):
         dt, sigs = FitLc.thetaDt2arr(theta, len(bnames))
-        txt = 'dt= {:4.1f} '.format(dt)
-        txt += ' '.join(['sig_{}= {:5.2f}'.format(bn, sigs[j]) for j, bn in enumerate(bnames)])
+        txt = f'dt= {dt:4.1f} '
+        txt += ' '.join([f'sig_{bn}= {sigs[j]:5.2f}' for j, bn in enumerate(bnames)])
         print(txt)
 
     @staticmethod
     def print_thetaDtDm(theta, bnames):
         dt, dm0, sigs = FitLc.thetaDtDm2arr(theta, len(bnames))
-        txt = 'dt= {:4.1f} m_0= {:4.1f} '.format(dt, dm0)
-        txt += ' '.join(['sig_{}= {:5.2f}'.format(bn, sigs[j]) for j, bn in enumerate(bnames)])
+        txt = f'dt= {dt:4.1f} m_0= {dm0:4.1f} '
+        txt += ' '.join([f'sig_{bn}= {sigs[j]:5.2f}' for j, bn in enumerate(bnames)])
         print(txt)
 
     @staticmethod

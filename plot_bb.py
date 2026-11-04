@@ -2,16 +2,17 @@
 # #!/usr/bin/python3
 
 import getopt
-import numpy as np
 import sys
 
 import matplotlib
+import numpy as np
+
 # matplotlib.use("Agg")
 matplotlib.rcParams['backend'] = "Qt4Agg"
 import matplotlib.pyplot as plt
 from matplotlib import gridspec
 
-from pystella.rf import spectrum, rad_func
+from pystella.rf import rad_func, spectrum
 from pystella.util.phys_var import phys
 
 

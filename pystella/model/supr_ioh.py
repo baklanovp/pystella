@@ -1,6 +1,7 @@
-import numpy as np
-import os
 import logging
+import os
+
+import numpy as np
 
 from pystella.util.phys_var import phys
 
@@ -37,10 +38,10 @@ class SupremnaIonHistory:
         self.load()
 
     def __str__(self):
-        return "{}, path: {}. Nzon: {}, Ntimes: {}".format(self.Name, self._path, self.Nzon, self.Ntimes)
+        return f"{self.Name}, path: {self._path}. Nzon: {self.Nzon}, Ntimes: {self.Ntimes}"
 
     def __repr__(self):
-        return "{}, path: {}. Nzon: {}, Ntimes: {}".format(self.Name, self._path, self.Nzon, self.Ntimes)
+        return f"{self.Name}, path: {self._path}. Nzon: {self.Nzon}, Ntimes: {self.Ntimes}"
 
     @property
     def Nzon(self):
@@ -121,7 +122,7 @@ class SupremnaIonHistory:
     def evolution(self, var, nz):
         """Return the time evolution VAR in zone NZ"""
         if nz < 1 or nz > self.Nzon:
-            raise ValueError('NZ should be in range: 0 - {}'.format(self.Nzon))
+            raise ValueError(f'NZ should be in range: 0 - {self.Nzon}')
 
         if var not in vars(BlockIOH):
             raise ValueError('var should be property of BlockSwd, like Zon, M, R, Vel, T, Trad, Rho, Lum, Cappa, M')
@@ -303,17 +304,17 @@ def plot_swd(axs, b, **kwargs):
         axpar.plot(x, y2, color='red', ls=ls, label=r'$\log(Ti)$')
     else:
         y2 = b.Te / tnorm
-        axpar.plot(x, y2, color='green', ls=ls, label='Te{0:d}'.format(int(np.log10(tnorm))))
+        axpar.plot(x, y2, color='green', ls=ls, label=f'Te{int(np.log10(tnorm)):d}')
         y2 = b.Ti / tnorm
-        axpar.plot(x, y2, color='red', ls=ls, label='Ti{0:d}'.format(int(np.log10(tnorm))))
+        axpar.plot(x, y2, color='red', ls=ls, label=f'Ti{int(np.log10(tnorm)):d}')
 
     y2 = np.ma.log10(b.Lum) - np.log10(lumnorm)
     y22 = np.ma.log10(-b.Lum) - np.log10(lumnorm)
-    axpar.plot(x, y2, color='orange', ls=ls, label=r'$Lum_{{{0:d}}}$'.format(int(np.log10(lumnorm))))
-    axpar.plot(x, y22, color='brown', ls="--", label=r'$-Lum_{{{0:d}}}$'.format(int(np.log10(lumnorm))))
+    axpar.plot(x, y2, color='orange', ls=ls, label=rf'$Lum_{{{int(np.log10(lumnorm)):d}}}$')
+    axpar.plot(x, y22, color='brown', ls="--", label=rf'$-Lum_{{{int(np.log10(lumnorm)):d}}}$')
 
     y2 = b.V / vnorm
-    axpar.plot(x, y2, color='blue', ls=ls, label=r'$V_{{{0:d}}}$'.format(int(np.log10(vnorm))))
+    axpar.plot(x, y2, color='blue', ls=ls, label=rf'$V_{{{int(np.log10(vnorm)):d}}}$')
 
     if legmask & LEGEND_MASK_Rho:
         axrho.legend(loc=1, prop={'size': 8}, frameon=is_frameon, handlelength=2.5)

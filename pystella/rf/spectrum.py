@@ -1,7 +1,8 @@
-import os
-from os.path import dirname
 import logging
 import math
+import os
+from os.path import dirname
+
 import numpy as np
 
 from pystella.rf import rad_func as rf
@@ -13,7 +14,7 @@ logger = logging.getLogger(__name__)
 # logger.setLevel(logging.INFO)
 
 
-class Spectrum(object):
+class Spectrum:
     DirRoot = os.path.join(dirname(dirname(dirname(os.path.realpath(__file__)))), 'data/bands')
 
     def __init__(self, name, freq, flux, is_sort_wl=True):
@@ -32,7 +33,7 @@ class Spectrum(object):
         return len(self._freq)
 
     def __str__(self):
-        return "{}: Nfreq= {}".format(self.Name, len(self._freq))
+        return f"{self.Name}: Nfreq= {len(self._freq)}"
     
     @property
     def Name(self):
@@ -251,8 +252,8 @@ class Spectrum(object):
         if b is None:
             raise ValueError("Band must be defined.")
 
-        from pystella.rf.star import Star
         from pystella.rf import band
+        from pystella.rf.star import Star
 
         star = Star('', self, is_flux_eq_luminosity=True)
         star.set_distance(d)
@@ -350,7 +351,7 @@ class SpectrumDilutePlanck(Spectrum):
         return self._W
 
 
-class SeriesSpectrum(object):
+class SeriesSpectrum:
     def __init__(self, name):
         """Creates a Series of Spectrum instance."""
         self._name = name
@@ -592,13 +593,12 @@ class SeriesSpectrum(object):
                 times.append(t)
                 mags.append(mag)
             except ValueError as ex:
-                logger.error("Could not compute mag {} for band {} at {} due to {}.".
-                             format(self.Name, b.Name, t, ex))
+                logger.error(f"Could not compute mag {self.Name} for band {b.Name} at {t} due to {ex}.")
         return times, mags
 
     def to_mags_old(self, b, z=0., d=None, magnification=1.):
-        from pystella.rf.star import Star
         from pystella.rf import band
+        from pystella.rf.star import Star
         # from pystella.rf.lc import LightCurve, SetLightCurve
 
         if b is None:
@@ -623,8 +623,7 @@ class SeriesSpectrum(object):
                 times.append(t)
                 mags.append(mag)
             except ValueError as ex:
-                logger.error("Could not compute mag {} for band {} at {} due to {}.".
-                             format(self.Name, b.Name, t, ex))
+                logger.error(f"Could not compute mag {self.Name} for band {b.Name} at {t} due to {ex}.")
         return times, mags
 
     def flux_to_curve(self, b, z=0., d=0., magnification=1.):
@@ -660,8 +659,8 @@ class SeriesSpectrum(object):
 
             SetLightCurve
         """
-        from pystella.rf.lc import SetLightCurve
         from pystella.rf import band
+        from pystella.rf.lc import SetLightCurve
 
         curves = SetLightCurve(self.Name)
         for bname in bands:
@@ -673,8 +672,7 @@ class SeriesSpectrum(object):
                 lc = self.flux_to_curve(b, z=z, d=d, magnification=magnification)
                 curves.add(lc)
             except ValueError as ex:
-                logger.error("Could not compute light curve {} for band {} due to {}.".
-                             format(self.Name, bname, ex))
+                logger.error(f"Could not compute light curve {self.Name} for band {bname} due to {ex}.")
         return curves
 
     def mags_bands(self, bands, z=0., d=phys.pc2cm(10.), magnification=1.):

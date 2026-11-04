@@ -1,7 +1,8 @@
 import os
+
 import numpy as np
 
-from .. import read_obs_table_header, SetLightCurve, LightCurve, Lum2MagBol
+from .. import LightCurve, Lum2MagBol, SetLightCurve, read_obs_table_header
 from ..rf import band
 
 __author__ = 'bakl'

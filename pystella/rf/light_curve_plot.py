@@ -1,11 +1,11 @@
 import os
 import sys
-from itertools import cycle
 from collections import OrderedDict
+from itertools import cycle
 
 import numpy as np
+
 from pystella.rf import band
-from pystella.rf import MagBol2Lum
 
 try:
     import matplotlib.pyplot as plt
@@ -19,7 +19,6 @@ except ImportError as ex:
     #    print(ex)
     plt = None
     gridspec = None
-    pass
 
 __author__ = 'bakl'
 
@@ -47,10 +46,10 @@ linestyles_extend = list( OrderedDict(   # ref https://stackoverflow.com/a/54804
         ('dashdotdotted', (0, (3, 5, 1, 5, 1, 5))),
         ('densely dashdotdotted', (0, (3, 1, 1, 1, 1, 1)))]).values())
 
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = list(markers.keys())
 
 
@@ -85,7 +84,7 @@ def lbl(b, band_shift, length=0):
 
 
 def lbl_length(bshifts, bnames):
-    return max((len(lbl(b, bshifts)) for b in bnames))
+    return max(len(lbl(b, bshifts)) for b in bnames)
 
 
 def plot_lum_models(ax, models_dic, bands, **kwargs):
@@ -159,7 +158,7 @@ def plot_lum_models(ax, models_dic, bands, **kwargs):
             if is_time_points:
                 integers = [np.abs(x - t).argmin() for t in t_points]  # set time points
                 for (X, Y) in zip(x[integers], y[integers]):
-                    ax.annotate('{:.0f}'.format(X), xy=(X, Y), xytext=(-10, 20), ha='right',
+                    ax.annotate(f'{X:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                 textcoords='offset points', color=bcolor,
                                 arrowprops=dict(arrowstyle='->', shrinkA=0))
             idx = np.argmin(y)
@@ -246,7 +245,7 @@ def plot_ubv_models(ax, models_dic, bands, **kwargs):
             if is_time_points:
                 integers = [np.abs(x - t).argmin() for t in t_points]  # set time points
                 for (X, Y) in zip(x[integers], y[integers]):
-                    ax.annotate('{:.0f}'.format(X), xy=(X, Y), xytext=(-10, 20), ha='right',
+                    ax.annotate(f'{X:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                 textcoords='offset points', color=bcolor,
                                 arrowprops=dict(arrowstyle='->', shrinkA=0))
             idx = np.argmin(y)
@@ -455,7 +454,7 @@ def plot_bands(dict_mags, bands, title='', fname='', distance=10., xlim=(-10, 20
             is_first = False
             integers = [np.abs(x - t).argmin() for t in t_points]  # set time points
             for (X, Y) in zip(x[integers], y[integers]):
-                plt.annotate('{:.0f}'.format(X), xy=(X, Y), xytext=(10, -30), ha='right',
+                plt.annotate(f'{X:.0f}', xy=(X, Y), xytext=(10, -30), ha='right',
                              textcoords='offset points',
                              arrowprops=dict(arrowstyle='->', shrinkA=0))
 
@@ -635,7 +634,7 @@ def curves_plot(curves, ax=None, xlim=None, ylim=None, title=None, fname=None, *
         ax.get_figure().title(title)
         # ax.text(0.17, 0.07, title, family='monospace')
     if fname is not None:
-        print('Save plot to {}'.format(fname))
+        print(f'Save plot to {fname}')
         ax.get_figure().savefig(fname)
     return ax
 
@@ -686,17 +685,17 @@ def lc_plot(lc, ax=None, xlim=None, ylim=None, title=None, fname=None, **kwargs)
     y = lc.Mag
     bname = lc.Band.Name
     if is_line:
-        ax.plot(x, y, label='{0} {1}'.format(bname, lc.Name),
+        ax.plot(x, y, label=f'{bname} {lc.Name}',
                 color=colors[bname], ls=ls[bname], linewidth=linewidth)
     else:
         if lc.IsErr:
             yyerr = abs(lc.Err)
-            ax.errorbar(x, y, label='{0} {1}'.format(bname, fname), yerr=yyerr, fmt=lt[bname],
+            ax.errorbar(x, y, label=f'{bname} {fname}', yerr=yyerr, fmt=lt[bname],
                         color=colors[bname], ls='', markersize=markersize)
         else:
             # ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
             #         marker=marker, markersize=markersize)
-            ax.plot(x, y, label='{0} {1}'.format(bname, lc.Name),
+            ax.plot(x, y, label=f'{bname} {lc.Name}',
                     color=colors[bname], ls='', marker=lt[bname], markersize=markersize)
 
     if is_xlim:
@@ -771,7 +770,7 @@ def plot_shock_details(swd, times, **kwargs):
         if is_ax_old:
             axrho, axpar = dic_axes['r'][i]['rho'], dic_axes['r'][i]['par']
         else:
-            axrho = fig.add_subplot(nrow, ncol, ncol * i + 1, label='radius {}'.format(i))
+            axrho = fig.add_subplot(nrow, ncol, ncol * i + 1, label=f'radius {i}')
             axpar = None
         axes1.append(axrho)
         legmask = sn_swd.LEGEND_MASK_None
@@ -807,7 +806,7 @@ def plot_shock_details(swd, times, **kwargs):
             # ax2 = dic_axes['m'][i]['rho']
             axrho, axpar = dic_axes['m'][i]['rho'], dic_axes['m'][i]['par']
         else:
-            axrho = fig.add_subplot(nrow, ncol, ncol * i + 2, label='mass {}'.format(i))
+            axrho = fig.add_subplot(nrow, ncol, ncol * i + 2, label=f'mass {i}')
             axrho.tick_params(direction='in', which='minor', length=3)
             axpar = None
         axes2.append(axrho)
@@ -877,7 +876,7 @@ def plot_swd_chem(dic_axes, argsrho, path_relativ, alpha=0.25):
     print('Add chem [{}] from {}'.format(':'.join(elements), frho))
     x = eve.m / phys.M_sun
     if min(x) > 0.1:
-        print('Chem is shifted at {} Msun'.format(-min(x)))
+        print(f'Chem is shifted at {-min(x)} Msun')
         x = x - min(x)
 
     def two_y(x, lims, up=0.85):
@@ -930,7 +929,7 @@ def plot_swd_tau(dic_axes, stella, times, bnames=('B',), tau_ph=2. / 3., is_obs_
     marker = kwargs.get('marker', 'o')
 
     if not stella.is_tau:
-        print('There is no tau-file for model {} in path: {}'.format(stella.Name, stella.Path))
+        print(f'There is no tau-file for model {stella.Name} in path: {stella.Path}')
         return
 
     print('Add tau [{}] for {} at tau_ph= {:.3f}'.format(':'.join(bnames), stella.Name, tau_ph))
@@ -946,9 +945,9 @@ def plot_swd_tau(dic_axes, stella, times, bnames=('B',), tau_ph=2. / 3., is_obs_
         fr_eff = b.freq_eff
         for p in pars_data:
             for i, (t, freq, y) in enumerate(tau_data[p]):
-                s = '{:9.4f} '.format(t)
+                s = f'{t:9.4f} '
                 idx = (np.abs(freq - fr_eff)).argmin()
-                s += ' {:10e}'.format(y[idx])
+                s += f' {y[idx]:10e}'
                 data[bname][p].append(y[idx])
 
     # Plot
@@ -985,7 +984,7 @@ def plot_swd_tau(dic_axes, stella, times, bnames=('B',), tau_ph=2. / 3., is_obs_
         # print(p)
         for ii, d in enumerate(dic_axes['r']):
             t = d['t']
-            s = '{:9.4f} '.format(t)
+            s = f'{t:9.4f} '
             for i, bname in enumerate(bnames):
                 v = np.array(data[bname][p][ii])
                 s += f'{v:12e} '

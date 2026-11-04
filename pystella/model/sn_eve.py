@@ -1,8 +1,8 @@
 import logging
-# import pprint
-
-import numpy as np
 import os
+
+# import pprint
+import numpy as np
 
 try:
     import matplotlib.pyplot as plt
@@ -47,7 +47,7 @@ eve_el_m = {'H': 1.008, 'He': 4.003, 'C': 12.011, 'N': 14.007, 'O': 15.999,
 eve_el_m['Ni56'] = eve_el_m['Ni']
 
 
-class PreSN(object):
+class PreSN:
     """
     A class that holds data of presupernova
     """
@@ -85,7 +85,7 @@ class PreSN(object):
     def show_info(self):
         print("-" * 20)
         print(" Name: %s    nzon: %d" % (self.Name, self.nzon))
-        print(" m_tot: {:5.3f} r_cen: {:12.6e}".format(self.m_tot, self.r_cen))
+        print(f" m_tot: {self.m_tot:5.3f} r_cen: {self.r_cen:12.6e}")
 
     @property
     def Name(self):
@@ -323,7 +323,7 @@ class PreSN(object):
         :return: XYZ value(s) for zone(s)
         """
         if any([el not in self.Elements for el in xy]):
-            raise ValueError("There is no  elements of xy [{}] in Elements [{}]".format(xy, self.Elements))
+            raise ValueError(f"There is no  elements of xy [{xy}] in Elements [{self.Elements}]")
 
         norm = 1.
         metals = [el for el in self.Elements if el not in xy]
@@ -358,18 +358,17 @@ class PreSN(object):
         logger.info(' Write hyd-data to %s' % fname)
         zones = range(1, self._nzon + 1)
         with open(fname, 'w') as f:
-            f.write('{:12.3e} {:6d} {:13.2e} {:13.5e} {:13.5e}\n'
-                    .format(self.time_start, self.nzon, self.m_core / phys.M_sun, self.r_cen, self.rho_cen))
+            f.write(f'{self.time_start:12.3e} {self.nzon:6d} {self.m_core / phys.M_sun:13.2e} {self.r_cen:13.5e} {self.rho_cen:13.5e}\n'
+                    )
             # a = '#No. Mr  dM  R  dR  Rho PRE T   V'.split()
             # f.write('           '.join(a)+'\n')
             # for _ in zip(zones, self.m/phys.M_sun, dum, self.r, dum, self.rho, dum, self.T, self.V):
             #     f.write(' %4d %12.4e %12.4e %12.4e %12.4e %12.4e %12.4e %12.4e %12.4e \n' % _)
             # 'evehyd.trf: idum,dum,Radius(j),RHOeve(j),TMPR(j),VELOC(j), dum,dum; '
-            a = '#No. M  R  Rho T   V   M  dum '.split()
+            a = ['#No.', 'M', 'R', 'Rho', 'T', 'V', 'M', 'dum']
             f.write('  ' + (' '*18).join(a) + '\n')
             # for _ in zip(zones, self.m / phys.M_sun, self.r, np.log10(self.rho), np.log10(self.T), self.V, self.m / phys.M_sun, dum):
-            for _ in zip(zones, self.m / phys.M_sun, self.r, self.rho, self.T, self.V, self.m / phys.M_sun, dum):
-                f.write(' %4d %24.16e %24.16e %24.16e %15.7e %15.7e  %24.16e  %8.1e\n' % _)
+            f.writelines(' %4d %24.16e %24.16e %24.16e %15.7e %15.7e  %24.16e  %8.1e\n' % _ for _ in zip(zones, self.m / phys.M_sun, self.r, self.rho, self.T, self.V, self.m / phys.M_sun, dum))
                 # f.write(' %4d %15.5e %15.5e %15.5e %15.5e %15.5e  %15.5e  %8.1e\n' % _)
         return os.path.isfile(fname)
 
@@ -458,7 +457,7 @@ class PreSN(object):
                 # x = y[np.nonzero(y)]
                 # y = y[np.nonzero(y)]
                 # y[y<=0] == 1e-15
-                ax.plot(x, y, label='{0}'.format(el), color=colors[el], ls=lntypes[el], linewidth=lw[el]
+                ax.plot(x, y, label=f'{el}', color=colors[el], ls=lntypes[el], linewidth=lw[el]
                         , marker=marker, markersize=markersize, alpha=alpha)
                 # ax.semilogy(x, y, label='{0}'.format(el), color=colors[el], ls=lntypes[el], linewidth=lw
                 #             , marker=marker, markersize=markersize)
@@ -692,7 +691,7 @@ class PreSN(object):
         :param mode:
         :return:
         """
-        from pystella.util.math import shrink, portion_index
+        from pystella.util.math import portion_index, shrink
 
         x = self.hyd(by)
 
@@ -824,9 +823,8 @@ class PreSN(object):
         :param kind: [np OR interp1d(..kind)], kind is  ('np=np.interp', 'linear', 'nearest', 'zero', 'slinear', 'quadratic, 'cubic'). Default: np
         :return: new preSN with reshaping zones
         """
-        from scipy.interpolate import interp1d
         # from scipy.interpolate import splev, splrep
-        from scipy.interpolate import UnivariateSpline
+        from scipy.interpolate import UnivariateSpline, interp1d
         from scipy.ndimage import gaussian_filter1d
 
         def rlogspace(s, e, n):
@@ -849,7 +847,7 @@ class PreSN(object):
                 p = np.sqrt(x[idx] * x[idx + 1])
             else:
                 raise ValueError('Mode should be "lin" lor "geom"')
-            logger.info('         To interval {}[{:.6e} - {:.6e}] added {} '.format(idx, x[idx], x[idx + 1], p))
+            logger.info(f'         To interval {idx}[{x[idx]:.6e} - {x[idx + 1]:.6e}] added {p} ')
             xn = np.insert(x, idx + 1, p)
             return xn
 
@@ -904,9 +902,9 @@ class PreSN(object):
             idx = np.argmin(dif)
             xn = np.delete(x, idx + 1)
             if idx+2 == len(x):
-                logger.debug('         Remove right point {} {:.8e} [dx= {:.8e}] '.format(idx+1, x[idx + 1], dif[idx]))
+                logger.debug(f'         Remove right point {idx+1} {x[idx + 1]:.8e} [dx= {dif[idx]:.8e}] ')
             else:
-                logger.debug('         Remove point {} {:.8e} [dx= {:.8e}] next: {:.8e}'.format(idx+1, x[idx + 1], dif[idx], x[idx + 2]))  
+                logger.debug(f'         Remove point {idx+1} {x[idx + 1]:.8e} [dx= {dif[idx]:.8e}] next: {x[idx + 2]:.8e}')  
             return xn
 
         def resize_points(x, n: int, mode: str = 'lin'):
@@ -941,7 +939,7 @@ class PreSN(object):
             elif xmode == 'tau':
                 res = add_point_tau(self.r, self.rho, n)            
             else:
-                raise ValueError('Such xmode "{}" is not supported.'.format(xmode))
+                raise ValueError(f'Such xmode "{xmode}" is not supported.')
             return res
 
         def interp(xn, x, v, s: int, e: int, kind: str, is_log: bool = False):
@@ -992,15 +990,15 @@ class PreSN(object):
         elif axis == PreSN.sV:
             xx = self.V
         else:
-            raise ValueError('Such axis "{}" is not supported.'.format(axis))
+            raise ValueError(f'Such axis "{axis}" is not supported.')
 
         xx = xx / max(abs(xx))  # norm
         xxx = x_reshaped(xx, nz)
         if np.any(np.diff(xxx) < 0.):
             for i, dx in enumerate(np.diff(xxx)):
                 if dx <= 0:
-                    logger.error("ERROR reshaped: {} xxx= {}  dx= {} ".format(i, xxx[i], dx))
-            raise ValueError('The interval beetween some of {} elements is < 0.'.format(len(xxx)))
+                    logger.error(f"ERROR reshaped: {i} xxx= {xxx[i]}  dx= {dx} ")
+            raise ValueError(f'The interval beetween some of {len(xxx)} elements is < 0.')
 
         # from pprint import pprint
 
@@ -1149,7 +1147,7 @@ def load_rho(fname, path: str = None):
     logger.info('header(len= {}): {} '.format(len(header), ' '.join(header)))
 
     if len(header) < 22 or len(header) >= 25:  # default header
-        header = "zone mass lgR lgTp lgRho u Ni56 H He C N O Ne Na  Mg  Al  Si  S  Ar  Ca  Fe  Ni".split()
+        header = ["zone", "mass", "lgR", "lgTp", "lgRho", "u", "Ni56", "H", "He", "C", "N", "O", "Ne", "Na", "Mg", "Al", "Si", "S", "Ar", "Ca", "Fe", "Ni"]
 
     usecols, col_names = [], []
     for i, e in enumerate(header):
@@ -1172,8 +1170,8 @@ def load_rho(fname, path: str = None):
     for k, v in col_map.items():
         try:
             presn.set_hyd(k, data[v], is_exp=v.startswith('lg'))
-        except ValueError as ex:
-                logger.warn('No col: {} (set {} = 0.) in data from: {}. '.format(v, k, fname))
+        except ValueError:
+                logger.warning(f'No col: {v} (set {k} = 0.) in data from: {fname}. ')
                 presn.set_hyd(k, np.zeros(nz))
 
 
@@ -1239,9 +1237,9 @@ def load_hyd_abn(name, path='.', abn_elements=PreSN.stl_elements, skiprows=0, co
 
     # read table data
     if is_dm:
-        col_names = "zone dm R Rho T V M".split()
+        col_names = ["zone", "dm", "R", "Rho", "T", "V", "M"]
     else:
-        col_names = "zone M R Rho T V M2".split()
+        col_names = ["zone", "M", "R", "Rho", "T", "V", "M2"]
 
     a = []
     # Load header

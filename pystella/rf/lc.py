@@ -1,8 +1,9 @@
 from __future__ import annotations
+
 import numpy as np
 
 from pystella.rf import band
-from pystella.rf.ts import TimeSeries, SetTimeSeries
+from pystella.rf.ts import SetTimeSeries, TimeSeries
 
 __author__ = 'bakl'
 
@@ -14,7 +15,7 @@ class LightCurve(TimeSeries):
             if band.is_exist(b):
                 self._b = band.band_by_name(b)
             else:
-                raise ValueError("No such band: {}".format(b))
+                raise ValueError(f"No such band: {b}")
         else:
             self._b = b
 
@@ -106,15 +107,15 @@ class LightCurve(TimeSeries):
             errs = self.Err
         if t is not None:
             if len(t) != self.Length:
-                raise ValueError('Len(t)[{}] should be the same as origin [{}]'.format(len(t), self.Length))
+                raise ValueError(f'Len(t)[{len(t)}] should be the same as origin [{self.Length}]')
             tt = t
         if m is not None:
             if len(m) != self.Length:
-                raise ValueError('Len(m)[{}] should be the same as origin [{}]'.format(len(m), self.Length))
+                raise ValueError(f'Len(m)[{len(m)}] should be the same as origin [{self.Length}]')
             mm = m
         if err is not None:
             if len(err) != self.Length:
-                raise ValueError('Len(err)[{}] should be the same as origin [{}]'.format(len(err), self.Length))
+                raise ValueError(f'Len(err)[{len(err)}] should be the same as origin [{self.Length}]')
             errs = err
 
         return LightCurve(self.Band, tt, mm, errs), self.tshift, self.mshift
@@ -134,8 +135,7 @@ class LightCurve(TimeSeries):
     @classmethod
     def Merge(cls, lc1: type[LightCurve], lc2: type[LightCurve]):
         if lc1.Band.Name != lc2.Band.Name:
-            raise ValueError("Merging is possible only for the same filters: {} VS {}".
-                             format(lc1.Band.Name, lc2.Band.Name))
+            raise ValueError(f"Merging is possible only for the same filters: {lc1.Band.Name} VS {lc2.Band.Name}")
         bname = lc1.Band.Name
         t = np.concatenate((lc1.Time, lc2.Time))
         m = np.concatenate((lc1.Mag, lc2.Mag))
@@ -286,7 +286,7 @@ class SetLightCurve(SetTimeSeries):
             return curves1
 
         if name is None:
-            name = "{}+{}".format(curves1.Name, curves2.Name)
+            name = f"{curves1.Name}+{curves2.Name}"
 
         res = SetLightCurve(name)
         # Add Light Curves from the first set

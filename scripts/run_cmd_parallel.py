@@ -1,5 +1,4 @@
 #!/usr/bin/python3
-# -*- coding: utf-8 -*-
 
 
 import argparse
@@ -51,7 +50,7 @@ def main():
                         
     processes = set()
 
-    print("mother pid {0}".format(os.getpid()))
+    print(f"mother pid {os.getpid()}")
     for i in range(n):
         a = [command, '-i', str(i+1)]
         print("run # {0}".format(' '.join(a)))
@@ -60,7 +59,7 @@ def main():
             os.wait()
             processes.difference_update([
                 p for p in processes if p.poll() is not None])
-            print("mother still alive with pid {0}".format(os.getpid()))
+            print(f"mother still alive with pid {os.getpid()}")
 
 
 if __name__ == '__main__':

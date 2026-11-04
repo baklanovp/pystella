@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.interpolate import interp1d
 
-from pystella.util.math import shrink, portion_index
+from pystella.util.math import portion_index, shrink
 
 
 class TestArrayShape(unittest.TestCase):
@@ -71,28 +71,28 @@ class TestArrayShape(unittest.TestCase):
         # trivial
         start, end = 0, None
         idxs = portion_index(y, lambda i, x: i, start=start, end=end)
-        self.assertEqual(len(y), len(idxs), msg="len(y)={} len(idxs)={}".format(len(y), len(idxs)))
+        self.assertEqual(len(y), len(idxs), msg=f"len(y)={len(y)} len(idxs)={len(idxs)}")
 
         # left boundary
         start, end = 117, None
         idxs = portion_index(y, lambda i, x: i, start=start, end=end)
-        self.assertEqual(len(y), len(idxs), msg="len(y)={} len(idxs)={}".format(len(y), len(idxs)))
+        self.assertEqual(len(y), len(idxs), msg=f"len(y)={len(y)} len(idxs)={len(idxs)}")
 
         # right boundary
         start, end = 0, 99
         idxs = portion_index(y, lambda i, x: i, start=start, end=end)
-        self.assertEqual(len(y), len(idxs), msg="len(y)={} len(idxs)={}".format(len(y), len(idxs)))
+        self.assertEqual(len(y), len(idxs), msg=f"len(y)={len(y)} len(idxs)={len(idxs)}")
 
         # right negative boundary
         start, end = 0, -99
         idxs = portion_index(y, lambda i, x: None, start=start, end=end)
-        self.assertEqual(abs(end), len(idxs), msg="len(y)={} len(idxs)={}".format(abs(end), len(idxs)))
+        self.assertEqual(abs(end), len(idxs), msg=f"len(y)={abs(end)} len(idxs)={len(idxs)}")
 
         #  False boundary
         start, end = 44, 99
         idxs = portion_index(y, lambda i, x: None, start=start, end=end)
         self.assertEqual(len(y) - (end - start), len(idxs),
-                         msg="(end-start)={} len(idxs)={}".format(end - start, len(idxs)))
+                         msg=f"(end-start)={end - start} len(idxs)={len(idxs)}")
 
         y = y[idxs]
 
@@ -100,7 +100,7 @@ class TestArrayShape(unittest.TestCase):
         start, end = 74, 99
         idxs = portion_index(y, lambda i, x: None, start=start, end=end)
         self.assertEqual(len(y) - (end - start), len(idxs),
-                         msg="(end-start)={} len(idxs)={}".format(end - start, len(idxs)))
+                         msg=f"(end-start)={end - start} len(idxs)={len(idxs)}")
 
         yy = y[idxs]
         # plot

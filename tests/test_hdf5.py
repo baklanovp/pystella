@@ -1,19 +1,21 @@
+import logging
 import unittest
-from os.path import join, dirname, abspath
-import numpy as np
+from os.path import abspath, dirname, join
+
 import h5py
+import numpy as np
+
 import pystella as ps
 
-import logging
 mpl_logger = logging.getLogger('matplotlib')
 mpl_logger.setLevel(logging.WARNING)
 
 try:
-    import matplotlib.pyplot as plt
     import matplotlib.colors as mcolors
-    import matplotlib.cm as cm
+    import matplotlib.pyplot as plt
+    from matplotlib import cm
 except ImportError:
-    mpl_logger.warn("You have not got the module matplotlib. Please, install it.")
+    mpl_logger.warning("You have not got the module matplotlib. Please, install it.")
     plt = None
 
 
@@ -101,7 +103,7 @@ class TestHDF5(unittest.TestCase):
         times = hyd.Time
         it = 15
         zones = np.arange(0, tau.Nzon, 1)
-        print('Plot the flux t[{}]= {} '.format(it, times[it]))
+        print(f'Plot the flux t[{it}]= {times[it]} ')
 
         # colorparams = times
         colormap = plt.get_cmap('gray')
@@ -135,13 +137,12 @@ class TestHDF5(unittest.TestCase):
 
         cbar.set_label(r'log10(Tau)')  # , fontsize=20)
 
-        ax.text(0.12, 0.98, 't[{:d}]= {:.2f} d'.format(it, times[it]),
+        ax.text(0.12, 0.98, f't[{it:d}]= {times[it]:.2f} d',
                 horizontalalignment='right', transform=ax.transAxes)
 
         plt.show()
 
     def test_flux_plot(self):
-        from scipy.interpolate import griddata
 
         name = 'lvl14E5R50M26Ni2m2b1m3Z01h5.h5'
         path = join(dirname(abspath(__file__)), 'data', 'stella')
@@ -157,7 +158,7 @@ class TestHDF5(unittest.TestCase):
         r = np.log10(hyd.R)
         zones = np.arange(0, fh.Nzon, 1)
         # y = hyd.Rho
-        print('Plot the flux t[{}]= {} '.format(it, times[it]))
+        print(f'Plot the flux t[{it}]= {times[it]} ')
 
         colorparams = times
         colormap = cm.viridis
@@ -197,6 +198,6 @@ class TestHDF5(unittest.TestCase):
         cbar = fig.colorbar(s_map, spacing='proportional', format='%3.1f')  # format='%2i' for integer
         cbar.set_label(r'Times', fontsize=20)
 
-        ax.text(0.09, 0.98, 't[{:d}]= {:.2f} d'.format(it, times[it]),
+        ax.text(0.09, 0.98, f't[{it:d}]= {times[it]:.2f} d',
                 horizontalalignment='right', transform=ax.transAxes)
         plt.show()

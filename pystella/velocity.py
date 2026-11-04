@@ -1,22 +1,21 @@
 #!/usr/bin/python
-# -*- coding: utf-8 -*-
 
-import numpy as np
+import logging
 import os
 from os.path import dirname
-import logging
 
+import numpy as np
 
 from pystella.model.stella import Stella
-from pystella.rf.ts import TimeSeries, SetTimeSeries
+from pystella.rf.ts import SetTimeSeries, TimeSeries
 
 __author__ = 'bakl'
 
 ROOT_DIRECTORY = dirname(dirname(os.path.abspath(__file__)))
 logger = logging.getLogger(__name__)
 
-markers_vel = {u'x': u'x', u'o': u'circle', u'v': u'triangle_down', u'd': u'thin_diamond',
-               u'+': u'plus', u'*': u'star', u'<': u'triangle_left'}
+markers_vel = {'x': 'x', 'o': 'circle', 'v': 'triangle_down', 'd': 'thin_diamond',
+               '+': 'plus', '*': 'star', '<': 'triangle_left'}
 markers_style = list(markers_vel.keys())
 
 colors_vel = ("black", "magenta", "darkgreen", "cyan", "red", "skyblue", "orange", "mediumpurple")
@@ -40,7 +39,7 @@ class SetVelocityCurve(SetTimeSeries):
         if vels2 is None:
             return vels1
 
-        res = SetVelocityCurve("{}+{}".format(vels1.Name, vels2.Name))
+        res = SetVelocityCurve(f"{vels1.Name}+{vels2.Name}")
         for vel1 in vels1:
             vel2 = vels2.get(vel1.Name)
             if vel2 is None:
@@ -113,7 +112,7 @@ def plot_vels_sn87a(ax, z=0):
           }
     elcolors = {'Halpha': "black", 'Hbeta': "cyan", 'Hgamma': "orange", 'NaID': "red", 'FeII5018': "orange",
                 'FeII5169': "magenta"}
-    elmarkers = {'Halpha': u's', 'Hbeta': u'x', 'Hgamma': u'd', 'NaID': u'+', 'FeII5018': u'D', 'FeII5169': u'o'}
+    elmarkers = {'Halpha': 's', 'Hbeta': 'x', 'Hgamma': 'd', 'NaID': '+', 'FeII5018': 'D', 'FeII5169': 'o'}
 
     for el, fname in fs.items():
         data = np.loadtxt(fname, comments='#')
@@ -184,7 +183,7 @@ def plot_vels_models(ax, models_dic, xlim=None, ylim=None, vnorm=1e8, **kwargs):
         # ylim = [np.min(y_mid) + 7., np.min(y_mid) - 2.]
     ax.set_ylim(ylim)
 
-    ax.set_ylabel('Velocity \n [{:.0e} km/s]'.format(vnorm / 1e5))
+    ax.set_ylabel(f'Velocity \n [{vnorm / 1e5:.0e} km/s]')
     ax.set_xlabel('Time [days]')
 
 
@@ -212,7 +211,7 @@ def plot_vel(ax, vel, xlim=None, ylim=None, vnorm=1e8, color='blue', label='Velo
         # ylim = [np.min(y_mid) + 7., np.min(y_mid) - 2.]
     ax.set_ylim(ylim)
 
-    ax.set_ylabel('Velocity [{:.0e} km/s]'.format(vnorm / 1e5))
+    ax.set_ylabel(f'Velocity [{vnorm / 1e5:.0e} km/s]')
     ax.set_xlabel('Time [days]')
     # ax.grid()
 
@@ -250,7 +249,7 @@ def compute_vel_res_tt(name, path, z=0., t_beg=0.1, t_end=None, line_header=80, 
     if not model.is_res:
         raise VelocityException("There are no res-file for %s in the directory: %s " % (name, path))
     if not model.is_tt:
-        raise VelocityException(("There are no tt-file for %s in the directory: %s " % (name, path)))
+        raise VelocityException("There are no tt-file for %s in the directory: %s " % (name, path))
 
     if t_end is None:
         t_end = float('inf')
@@ -277,7 +276,7 @@ def compute_vel_res_tt(name, path, z=0., t_beg=0.1, t_end=None, line_header=80, 
             vel = np.interp(r_ph, block['R14'] * 1e14, block['V8'] * 1e8, 0, 0)  # One-dimensional linear interpolation.
             if is_info:
                 # print('            blockR14= {}   blockV8= {}'.format(block['R14'], block['V8']))
-                print('interp: nblock= {} [{}:{}]: t= {:e} r_ph= {:e}   vel= {:e}'.format(i, start, end, t, r_ph, vel))
+                print(f'interp: nblock= {i} [{start}:{end}]: t= {t:e} r_ph= {r_ph:e}   vel= {vel:e}')
         else:
             idx = np.abs(block['R14'] - r_ph/1e14).argmin()
             vel = block['V8'][idx] * 1e8
@@ -312,7 +311,7 @@ def bad_compute_vel_res_tt(name, path, z=0., t_beg=1., t_end=None, t_diff=1.05, 
     if not model.is_res:
         raise VelocityException("There are no res-file for %s in the directory: %s " % (name, path))
     if not model.is_tt:
-        raise VelocityException(("There are no tt-file for %s in the directory: %s " % (name, path)))
+        raise VelocityException("There are no tt-file for %s in the directory: %s " % (name, path))
 
     if t_end is None:
         t_end = float('inf')

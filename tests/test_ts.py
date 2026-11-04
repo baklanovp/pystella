@@ -1,7 +1,8 @@
-import numpy as np
 import unittest
 
-from pystella.rf.ts import TimeSeries, SetTimeSeries
+import numpy as np
+
+from pystella.rf.ts import SetTimeSeries, TimeSeries
 
 __author__ = 'bakl'
 

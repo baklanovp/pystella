@@ -1,8 +1,7 @@
-import numpy as np
-import os
 import logging
+import os
 
-from pystella.util.phys_var import phys
+import numpy as np
 
 __author__ = 'bakl'
 
@@ -96,7 +95,7 @@ class SupremnaEngDetail:
     def evolution(self, var, nz):
         """Return the time evolution VAR in zone NZ"""
         if nz < 1 or nz > self.Nzon:
-            raise ValueError('NZ should be in range: 0 - {}'.format(self.Nzon))
+            raise ValueError(f'NZ should be in range: 0 - {self.Nzon}')
 
         if var not in vars(BlockEng):
             raise ValueError('var should be property of BlockEng, like engemiss engxedot engeion')

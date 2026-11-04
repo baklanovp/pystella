@@ -1,5 +1,6 @@
-import numpy as np
 import os
+
+import numpy as np
 from scipy import interpolate
 
 path_data = os.path.expanduser('~/Sn/my/papers/2016/snrefsdal/data')
@@ -179,7 +180,7 @@ def plot(ax, dic=None):
 
     if False:
         for a, l in coef_glens().items():
-            print('\hline %s  & %s  & %s  & %s  & %s  \\ ' % (
+            print('\\hline %s  & %s  & %s  & %s  & %s  \\ ' % (
                 a, l['mag']['S1'], l['mag']['S2'], l['mag']['S3'], l['mag']['S4']))
 
 
@@ -220,7 +221,7 @@ def plot_BV(ax, path, jd_shift, glens, image):
             lc_data = np.vstack([lc_data, r])
 
     # bands = np.unique(lc_data[:, 0])
-    bands = str('F814W-F105W-F125W-F160W').split('-')
+    bands = ['F814W', 'F105W', 'F125W', 'F160W']
     time_delay = coef_time_delay(glens)
 
     colS = sn_images[image]  # S1 - 2, col  S2 - 4, S3 - 6, S4 - 8 col
@@ -415,7 +416,7 @@ def load(dic=None):
         path = arg.pop(0)
         path = os.path.expanduser(path)
 
-    print("Load image: {0} jd_shift={1}  mshift={2} path={3}".format(image, tshift, mshift, path))
+    print(f"Load image: {image} jd_shift={tshift}  mshift={mshift} path={path}")
 
     # read data
     curves = read_curves(path=path, image=image, bnames=None)

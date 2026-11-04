@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 
+import logging
 import os
 import sys
-import logging
 
 import pystella as ps
 
 try:
-    import matplotlib.pyplot as plt
     import matplotlib.lines as mlines
+    import matplotlib.pyplot as plt
 
     mpl_logger = logging.getLogger('matplotlib')
     mpl_logger.setLevel(logging.ERROR)
@@ -27,8 +27,8 @@ except ImportError as ex:
 logger = logging.getLogger(__name__)
 level = logging.INFO
 
-markers = {u'x': u'x', u'o': u'circle', u'v': u'triangle_down', u'd': u'thin_diamond',
-           u'+': u'plus', u'*': u'star', u'<': u'triangle_left'}
+markers = {'x': 'x', 'o': 'circle', 'v': 'triangle_down', 'd': 'thin_diamond',
+           '+': 'plus', '*': 'star', '<': 'triangle_left'}
 markers_style = list(markers.keys())
 lines_style = ps.rf.light_curve_plot.linestyles
 
@@ -224,11 +224,11 @@ def main():
         if args.is_verb:
             m_tot = 0.
             m_ni56 = 0.
-            print('{:22s}: '.format(presn.Name))   
+            print(f'{presn.Name:22s}: ')   
             for n, m in presn.mass_tot_el().items():
                 m_tot += m
                 print(f'{n} {m/ps.phys.M_sun:.3e}')
-            print('  m_tot= {:6.3f}    m_tot(El)= {:6.3f} '.format(presn.m_tot/ps.phys.M_sun, m_tot/ps.phys.M_sun))   
+            print(f'  m_tot= {presn.m_tot/ps.phys.M_sun:6.3f}    m_tot(El)= {m_tot/ps.phys.M_sun:6.3f} ')   
         
         if args.write_to:
             fname = presn.Name + '.hyd'

@@ -2,6 +2,8 @@
 # #!/usr/bin/python3
 
 import getopt
+import logging
+
 # import matplotlib
 # matplotlib.use("Agg")
 # matplotlib.rcParams['backend'] = "TkAgg"
@@ -10,12 +12,12 @@ import math
 import os
 import sys
 from os.path import dirname
-import logging
 
 import matplotlib.pyplot as plt
 from matplotlib import gridspec
 
 import pystella as ps
+
 # import pystella.util.callback as cb
 # from pystella.rf import band
 
@@ -167,7 +169,7 @@ def old_lc_wrapper(param, p=None):
             p = os.getcwd()
         else:
             p = ps.cb.plugin_path
-    logger.info("Call: {} from {}".format(fname, p))
+    logger.info(f"Call: {fname} from {p}")
     c = ps.cb.CallBack(fname, path=p, args=a, load=1)
     logger.info("Call: %s from %s" % (c.Func, c.FuncFileFull))
     return c
@@ -289,9 +291,9 @@ def main():
             curves = merge_obs(res, ps.SetLightCurve)
             fsave = os.path.expanduser(fsave)
             if ps.lcf.curves_save(curves, fsave):
-                print("Magnitudes of {} have been saved to {}".format(curves.Name, fsave))
+                print(f"Magnitudes of {curves.Name} have been saved to {fsave}")
             else:
-                logger.error("Error with Magnitudes saved to {}".format(curves.Name, fsave))
+                logger.error(f"Error with Magnitudes saved to {curves.Name}")
 
     else:
         plt.show()

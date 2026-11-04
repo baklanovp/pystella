@@ -9,6 +9,7 @@ import sys
 import matplotlib.pyplot as plt
 
 import pystella as ps
+
 # from pystella.model.SneSpace import SneSpace
 # from pystella.rf import light_curve_func as lcf
 # from pystella.rf import light_curve_plot as lcp
@@ -37,7 +38,7 @@ def get_parser():
                         action='store_const',
                         const=True,
                         dest="is_save",
-                        help="To save plot to pdf-file. Default: False".format('2:10:50'))
+                        help="To save plot to pdf-file. Default: False")
     parser.add_argument('-w', '--write',
                         action='store_const',
                         const=True,
@@ -63,14 +64,14 @@ def main():
             sys.exit(2)
     fname = os.path.expanduser(fname)
     if not os.path.isfile(fname):
-        logger.error(" No such file: {}".format(fname))
+        logger.error(f" No such file: {fname}")
         parser.print_help()
         sys.exit(2)
 
     sn = ps.model.SneSpace()
-    print("Load {0}".format(fname))
+    print(f"Load {fname}")
     sn.load(fname)
-    print("{} is loaded.".format(sn.Name))
+    print(f"{sn.Name} is loaded.")
 
     curves = sn.to_curves()
     print("Curves {} is computed. There are {} bands.".format(sn.Name, '-'.join(curves.BandNames)))
@@ -80,9 +81,9 @@ def main():
             fname_saved = os.path.join(path, curves.Name)
             fname_saved = '{}_{}.ubv'.format(fname_saved, '-'.join(sorted(curves.BandNames)))
         if ps.light_curve_func.curves_save(curves, fname_saved):
-            print("Magnitudes of {} have been saved to {}".format(curves.Name, fname_saved))
+            print(f"Magnitudes of {curves.Name} have been saved to {fname_saved}")
         else:
-            print("Error: magnitudes have not been saved [{}]".format(fname_saved))
+            print(f"Error: magnitudes have not been saved [{fname_saved}]")
         sys.exit(3)
 
     # plotting
@@ -91,7 +92,7 @@ def main():
     # Spectra
     if False:
         serial_spec = sn.to_spectra()
-        print("Spectra {} is computed: {} times points.".format(sn.Name, serial_spec.Length))
+        print(f"Spectra {sn.Name} is computed: {serial_spec.Length} times points.")
         # curves_spectra = serial_spec.flux_to_curves(['V'], d=sn.lumdist*phys.pc)
         mu = 1.
         # mu = (10./sn.lumdist)**2

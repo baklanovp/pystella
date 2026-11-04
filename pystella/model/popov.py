@@ -170,7 +170,7 @@ class Popov:
         """The total rate energy production [erg/s], see Nadyozhin D.K., 1994
          http://adsabs.harvard.edu/abs/1994ApJS...92..527N
          Parameters: time [day]"""
-        e = (6.45e43*np.exp(-time/8.8) + 1.45e43*np.exp(-time/111.3)) * self.Mni / phys.M_sun  #
+        e = (6.45e43*np.exp(-time/8.8) + 1.45e43*np.exp(-time/111.3)) * self.Mni / phys.M_sun
         return e
 
     def L_co(self, time):

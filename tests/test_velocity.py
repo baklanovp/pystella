@@ -1,10 +1,9 @@
 import os
 import unittest
-from os.path import dirname, abspath, join
+from os.path import abspath, dirname, join
 
 import matplotlib.pyplot as plt
 from matplotlib import gridspec
-from matplotlib import interactive
 
 from pystella import velocity as vel
 

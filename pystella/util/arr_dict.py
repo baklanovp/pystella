@@ -26,7 +26,7 @@ def dict_save(dictionary, fname):
         writer.writerow(dictionary.keys())
         for row in zip(*dictionary.values()):
             # writer.writerow(list(row))
-            writer.writerow(['{:12f}'.format(x) for x in row])
+            writer.writerow([f'{x:12f}' for x in row])
             # writer.writerow(['{:3.4e}'.format(x) for x in row])
 
 

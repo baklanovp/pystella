@@ -2,11 +2,12 @@
 #  Callbacks
 ##
 
-import numpy as np
 import os
 
+import numpy as np
+
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 
 sn_path = os.path.expanduser('~/Sn/my/obs/sn/sn1987a')
 
@@ -40,7 +41,7 @@ def plot_vels_sn87a(ax, path, z=0):
     fs = dict((k, os.path.join(path, v)) for k, v in fs.items())
     elcolors = {'Halpha': "black", 'Hbeta': "cyan", 'Hgamma': "orange", 'NaID': "red", 'FeII5018': "orange",
                 'FeII5169': "magenta"}
-    elmarkers = {'Halpha': u's', 'Hbeta': u'x', 'Hgamma': u'd', 'NaID': u'+', 'FeII5018': u'D', 'FeII5169': u'o'}
+    elmarkers = {'Halpha': 's', 'Hbeta': 'x', 'Hgamma': 'd', 'NaID': '+', 'FeII5018': 'D', 'FeII5169': 'o'}
 
     for el, fname in fs.items():
         data = np.loadtxt(fname, comments='#')

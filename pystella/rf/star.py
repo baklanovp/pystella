@@ -148,8 +148,7 @@ class Star:
         :param is_b_spline:  the method of interpolation
         :return: :raise ValueError:
         """
-        from scipy import integrate
-        from scipy import interpolate
+        from scipy import integrate, interpolate
         wl = self.Wl
         if min(wl) > band.wl[0] or max(wl) < band.wl[-1]:
             raise ValueError("Spectrum must be wider then band: " + str(band))

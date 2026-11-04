@@ -2,16 +2,16 @@
 # #!/usr/bin/env -S uv run --script
 # #!/usr/bin/python3
 
+import multiprocessing as mp
 import os
-import sys
 import readline
 import subprocess
-import multiprocessing as mp
+
 # import shlex
 from cmd import Cmd
 from os.path import dirname
-# import argparse
 
+# import argparse
 import numpy as np
 
 ROOT_DIRECTORY = dirname(os.path.abspath(__file__))
@@ -55,7 +55,7 @@ class HistConsole(Cmd):
 
         hlen = readline.get_current_history_length()
         for i in np.arange(max(0, hlen-lim), hlen):
-            print("{0}: {1}".format(i, readline.get_history_item(i)))
+            print(f"{i}: {readline.get_history_item(i)}")
 
 
 class MyPrompt(HistConsole):
@@ -139,10 +139,9 @@ class MyPrompt(HistConsole):
 
     @staticmethod
     def call_cmd(script, args, is_proc=False, is_shell=True):
-        import multiprocessing
 
         def run_script():
-            print('process: id {}  parent {}'.format(os.getpid(), os.getppid()))
+            print(f'process: id {os.getpid()}  parent {os.getppid()}')
             subprocess.call(command, shell=is_shell)
             # with subprocess.Popen([command], bufsize=1, shell=True) as p:
             #     stdout, stderr = p.communicate()
@@ -150,7 +149,7 @@ class MyPrompt(HistConsole):
             #         print(line, end='')
             #     print("")
 
-        command = "{0} {1}".format(script, args).strip()
+        command = f"{script} {args}".strip()
         if '$' in command:
             # print(command)
             command = MyPrompt.insert_options(command)
@@ -389,12 +388,6 @@ class MyPrompt(HistConsole):
           > ...
         """
 
-        import math
-        import matplotlib.pyplot as plt
-        from matplotlib import gridspec
-        import numpy as np
-        #
-        import pystella as ps
         # from pystella import callback as cb
         # from pystella import velocity as vel
         # from pystella import band

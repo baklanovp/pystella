@@ -1,9 +1,7 @@
-import numpy as np
-import corner
 import emcee
-import scipy.optimize as op
 import matplotlib.pyplot as plt
-
+import numpy as np
+import scipy.optimize as op
 
 # Choose the "true" parameters.
 m_true = -0.9594

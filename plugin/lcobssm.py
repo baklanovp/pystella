@@ -6,8 +6,8 @@
 import os
 
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
-from pystella.util.reader_table import table2curves, read_obs_table_header
+from pystella.rf.lc import LightCurve, SetLightCurve
+from pystella.util.reader_table import read_obs_table_header, table2curves
 
 
 def plot(ax, dic=None, mag_lim=30.):
@@ -45,7 +45,7 @@ def plot(ax, dic=None, mag_lim=30.):
     if len(arg) > 0:
         mshift = float(arg.pop(0))
 
-    print("Plot {0} [{1}]  jd_shift={2}  mshift={3}".format(fname, marker, jd_shift, mshift))
+    print(f"Plot {fname} [{marker}]  jd_shift={jd_shift}  mshift={mshift}")
 
     # read header
     with open(fname) as f:
@@ -71,10 +71,10 @@ def plot(ax, dic=None, mag_lim=30.):
         y = lc.Mag[is_good] + mshift
         if lc.IsErr:
             yyerr = abs(lc.Err[is_good])
-            ax.errorbar(x, y, label='{0} {1}'.format(bname, fname), yerr=yyerr, fmt=marker,
+            ax.errorbar(x, y, label=f'{bname} {fname}', yerr=yyerr, fmt=marker,
                         color=bcolors[bname], ls='')
         else:
-            ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
+            ax.plot(x, y, label=f'{bname} {fname}', color=bcolors[bname], ls='',
                     marker=marker, markersize=markersize)
 
 
@@ -111,7 +111,7 @@ def load(dic=None):
     if len(arg) > 0:
         mshift = float(arg.pop(0))
 
-    print("Load {0} tshift={1}  mshift={2}".format(fname, tshift, mshift))
+    print(f"Load {fname} tshift={tshift}  mshift={mshift}")
 
     # read data
     # tbl = read_table_header_float(fname)

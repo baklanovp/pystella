@@ -2,26 +2,27 @@
 # #!/usr/bin/python3
 
 import getopt
+import logging
 import os
 import sys
 from os.path import dirname
 
-import numpy as np
-from scipy import interpolate
-from scipy.optimize import fmin
-
 import matplotlib.pyplot as plt
+import numpy as np
+
 # from matplotlib import cm
 from matplotlib import gridspec
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import LinearSegmentedColormap
+from mpl_toolkits.mplot3d import Axes3D
+from scipy import interpolate
+
 #from matplotlib.mlab import griddata
 from scipy.interpolate import griddata
-from mpl_toolkits.mplot3d import Axes3D
+from scipy.optimize import fmin
 
 import pystella as ps
 
-import logging
 mpl_logger = logging.getLogger('matplotlib')
 mpl_logger.setLevel(logging.WARNING)
 
@@ -39,10 +40,10 @@ _colors = ["blue", "cyan", "brown", 'darkseagreen', 'tomato', 'olive', 'orange',
            'skyblue', 'darkviolet']
 # colors = {"B-V": "blue", 'B-V-I': "cyan", 'V-I': "brown"}
 lntypes = {"B-V": "-", 'B-V-I': "-.", 'V-I': "--"}
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = list(markers.keys())
 
 
@@ -212,7 +213,7 @@ def plot_spec_poly(series, moments=None, fcut=1.e-20, is_info=False):
     x_lim = [float("inf"), float("-inf")]
     z_lim = [float("inf"), float("-inf")]
     for i, t in enumerate(t_data):
-        spec = series.get_spec_by_time(t_data[i])
+        spec = series.get_spec_by_time(t)
         spec.cut_flux(fcut * max(spec.Flux))  # cut flux
         ys = spec.Flux
         # ys = np.log10(ys)
@@ -311,13 +312,12 @@ def save_fit_wl(fsave, mname, time, Tdil, Wdil, wl_ab=None):
     else:
         with open(fsave, "w+") as f:
             print("{:>8s}".format("Time") +
-                  ' '.join("{:>12s}".format(s) for s in ("T_dil", "W_dil")), file=f)
+                  ' '.join(f"{s:>12s}" for s in ("T_dil", "W_dil")), file=f)
             # ' '.join("{:>12s}".format(s) for s in ("T_wien", "Tcol", "W", "T_dil", "W_dil")), file=f)
             # print("{:>10s}  {:>12s}  {:>12s}  {:>12s}  ".format("Time",  "Twien", "Tcol","zeta"), file=f)
             for t, *p in zip(time, Tdil, Wdil):
-                print("{:8.2f}".format(t) + ' '.join("{0:12.2f}".format(s) for s in p), file=f)
+                print(f"{t:8.2f}" + ' '.join(f"{s:12.2f}" for s in p), file=f)
     print("The temperature has been saved to %s " % fsave)
-    return None
 
 
 def plot_fit_wl(model, series, wl_ab, times=None, fsave=None):
@@ -356,9 +356,9 @@ def plot_fit_wl(model, series, wl_ab, times=None, fsave=None):
         Tdil, Wdil = res[:, 0], res[:, 1]
 
     print("{:>8}".format("Time") +
-          ' '.join("{:>12s}".format(s) for s in ("T_dil", "W_dil")))
+          ' '.join(f"{s:>12s}" for s in ("T_dil", "W_dil")))
     for t, *p in zip(time, Tdil, Wdil):
-        print("{:8.2f}".format(t) + ' '.join("{0:12.2f}".format(s) for s in p))
+        print(f"{t:8.2f}" + ' '.join(f"{s:12.2f}" for s in p))
         # print("%10.2f  %12.6f  %12.6f  %12.6f  " % p)
 
     # save
@@ -423,17 +423,17 @@ def plot_spec_wl(times, series, tt, wl_ab, **kwargs):
         T_wien = spec_obs.T_wien
         zeta = (T_wien / Tcol) ** 4
         wbb = ps.SpectrumDilutePlanck(spec.Freq, Tcol, zeta)
-        ax.semilogy(wbb.Wl * ps.phys.cm_to_angs, wbb.FluxWl, label="Tcol={:.0f} W={:.2f}".format(Tcol, zeta),
+        ax.semilogy(wbb.Wl * ps.phys.cm_to_angs, wbb.FluxWl, label=f"Tcol={Tcol:.0f} W={zeta:.2f}",
                     marker='<', **marker_style)
         # diluted
         Tdil, W = spec_obs.T_color_zeta()
         dil = ps.SpectrumDilutePlanck(spec.Freq, Tdil, W)
-        ax.semilogy(dil.Wl * ps.phys.cm_to_angs, dil.FluxWl, label="Tdil={:.0f} W={:.2f}".format(Tdil, W),
+        ax.semilogy(dil.Wl * ps.phys.cm_to_angs, dil.FluxWl, label=f"Tdil={Tdil:.0f} W={W:.2f}",
                     marker='>', **marker_style)
         # Tbb
         Tbb = Tbbes[i]
         bb = ps.SpectrumPlanck(spec.Freq, Tbb)
-        ax.semilogy(bb.Wl * ps.phys.cm_to_angs, bb.FluxWl, label="Tbb={:.0f}".format(Tbb),
+        ax.semilogy(bb.Wl * ps.phys.cm_to_angs, bb.FluxWl, label=f"Tbb={Tbb:.0f}",
                     marker='d', **marker_style)
 
         # wl range
@@ -441,7 +441,7 @@ def plot_spec_wl(times, series, tt, wl_ab, **kwargs):
             for xc in wl_ab:
                 plt.axvline(x=xc, color="grey", linestyle='--')
         ax.legend(loc="best", prop={'size': 9})
-        ax.text(0.01, 0.05, "$t_d: {:.1f}$".format(t), horizontalalignment='left', transform=ax.transAxes,
+        ax.text(0.01, 0.05, f"$t_d: {t:.1f}$", horizontalalignment='left', transform=ax.transAxes,
                 bbox=dict(facecolor='green', alpha=0.3))
         xlim = ax.get_xlim()
         ax.set_xlim(xlim[0], min(xlim[1], 2e4))
@@ -490,7 +490,7 @@ def plot_spec_t(series, wl_lim=None, moments=None):
         ax = Axes3D(fig)
         ax.scatter3D(x, y, z, c=z, cmap=plt.cm.viridis)  # jet)
         plt.show()
-        return None
+        return
 
     # plot_surface
     is_plot_surface = False
@@ -504,7 +504,7 @@ def plot_spec_t(series, wl_lim=None, moments=None):
         ax.scatter3D(x, y, z, c=z, cmap=plt.cm.viridis)
         ax.plot_surface(X, Y, Z, rstride=8, cstride=8, alpha=0.3)
         plt.show()
-        return None
+        return
 
         #
         # surf = ax.plot_surface(x, y, z, rstride=1, cstride=1, cmap=cm.coolwarm,
@@ -616,7 +616,7 @@ def write_magAB(series, d=10):
     :param d: distance [pc]
     :return:
     """
-    print("times: {0} freqs: {1}  [{1}]".format(len(series.Time), len(series.get_spec(0).Freq), series.Name))
+    print("times: {0} freqs: {1}  [{1}]".format(len(series.Time), len(series.get_spec(0).Freq), ))
     print("{0}".format(' '.join(map(str, series.get_spec(0).Freq))))
     for i, t in enumerate(series.Time):
         spec = series.get_spec(i)
@@ -645,7 +645,7 @@ def kcorr_save(fname, times, kcorr):
     with open(fname, "w") as f:
         print("{:>8s}  {:>8s}".format("Time", "kcorr"), file=f)
         for t, k in zip(times, kcorr):
-            print("{:8.2f}  {:12.2f}".format(t, k), file=f)
+            print(f"{t:8.2f}  {k:12.2f}", file=f)
     print("The k-corrections has been saved to %s " % fname)
 
 
@@ -732,7 +732,7 @@ def main():
                 bn_obs = ops[2].strip()
                 is_kcorr = True
             else:
-                raise ValueError('Args: {} should be string as "z:Srest:Sobs"'.format(arg))
+                raise ValueError(f'Args: {arg} should be string as "z:Srest:Sobs"')
             continue
         if opt == '-p':
             path = os.path.expanduser(str(arg))
@@ -753,7 +753,7 @@ def main():
 
     if not model.is_ph:
         print("No ph-data for: " + str(model))
-        return None
+        return
 
     if is_fit:
         if is_write:

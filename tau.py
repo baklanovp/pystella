@@ -4,6 +4,7 @@ import argparse
 import logging
 
 import numpy as np
+
 import pystella as ps
 from pystella.model.sn_tau import StellaTauDetail
 
@@ -35,7 +36,7 @@ def plot_tau_moments(tau, moments=None, xlim=None):
         n = int(2 - np.log10(max(1e-03, abs(b.Time))))  # if b.Time >= 10. else 4  # label format
         p = axV.semilogx(b.R, b.V8, label="t= {:.{}f}".format(b.Time, n))
         color = p[0].get_color()
-        axT.loglog(b.R, b.T, label="t={:.2f}".format(time), color=color)
+        axT.loglog(b.R, b.T, label=f"t={time:.2f}", color=color)
 
     axV.legend(frameon=False)
 
@@ -59,7 +60,7 @@ def plot_bands(ax, bnames, amp=30, alpha=0.5):
         wl_eff = b.wl_eff_angs
         ax.axvline(x=wl_eff, ymin=0., ymax=0.99, linestyle='--', color=color_dic[bname], alpha=alpha)
         ax.text(wl_eff, 10, bname, fontsize=12)
-        ax.text(wl_eff*.95, 3, "{:.0f}".format(wl_eff), fontsize=6)
+        ax.text(wl_eff*.95, 3, f"{wl_eff:.0f}", fontsize=6)
         res[bname] = (wl_eff, color_dic[bname])
     return res
 
@@ -84,7 +85,7 @@ def plot_tau_phot(tau_data, pars, tau_ph, xlim=None, title='', bnames=None):
 
     # Setup
     ax = axs[0]
-    ax.set_ylabel(r'Zone ($\tau_{{ph}}= {:.2f}$)'.format(tau_ph))
+    ax.set_ylabel(rf'Zone ($\tau_{{ph}}= {tau_ph:.2f}$)')
     ax.set_title(title)
     ax.xaxis.set_ticks_position('top')
     # ax.xaxis.tick_top()
@@ -93,7 +94,7 @@ def plot_tau_phot(tau_data, pars, tau_ph, xlim=None, title='', bnames=None):
 
     for i, p in enumerate(pars, 1):
         ax = axs[i]
-        ax.set_ylabel(r'{}$_{{ph}}$'.format(p))
+        ax.set_ylabel(rf'{p}$_{{ph}}$')
         if i < len(axs)-1:
             ax.set_xlabel('')
             ax.tick_params(which='both', top=False, bottom=False)
@@ -158,7 +159,7 @@ def get_parser(times='0.1:1:10:25:65', bnames='U:B:V:R'):
                         const=bnames,
                         type=str,
                         dest="bnames",
-                        help="-b <bands>: string. If set only -b BNAMES is {}".format(bnames))
+                        help=f"-b <bands>: string. If set only -b BNAMES is {bnames}")
     parser.add_argument('-i', '--input',
                         required=True,
                         dest="input",
@@ -186,7 +187,7 @@ def get_parser(times='0.1:1:10:25:65', bnames='U:B:V:R'):
                         type=str,
                         default=times,
                         dest="times",
-                        help="Plot tau snap for selected time moments. Default: {0}".format(times))
+                        help=f"Plot tau snap for selected time moments. Default: {times}")
     parser.add_argument('--tau_ph',
                         required=False,
                         type=float,
@@ -246,7 +247,7 @@ def main():
 
     if not model.is_tau:
         print("No tau-data for: " + str(model))
-        return None
+        return
 
     fig = None
     xlim = None
@@ -273,9 +274,9 @@ def main():
             bnames.append(bname)
 
     tau = model.get_tau().load(is_info=False)
-    print('\n Loaded data from {}'.format(tau.FName))
-    print('Model has Nzone= {} Ntimes= {}'.format(tau.Nzon, tau.Ntimes))
-    print("The model time interval: {:.3e} - {:3e} days".format(min(tau.Times), max(tau.Times)))
+    print(f'\n Loaded data from {tau.FName}')
+    print(f'Model has Nzone= {tau.Nzon} Ntimes= {tau.Ntimes}')
+    print(f"The model time interval: {min(tau.Times):.3e} - {max(tau.Times):3e} days")
     print("The bnames are  {}".format(', '.join(bnames)))
     # print(tau.Wl2angs)
     # tau = b.Tau
@@ -299,12 +300,12 @@ def main():
             for ii, p in enumerate(pars_data):
                 print('{:9s} {}'.format('t_real', ' '.join([f'{p}_{b:10s}' for b in bnames])))
                 for i, (t, freq, y) in enumerate(tau_data[p]):
-                    s = '{:9.4f} '.format(t)
+                    s = f'{t:9.4f} '
                     for bname in bnames:
                         b = ps.band.band_by_name(bname)
                         fr_eff = b.freq_eff
                         idx = (np.abs(freq - fr_eff)).argmin()
-                        s += ' {:10e}'.format( y[idx])
+                        s += f' {y[idx]:10e}'
                     print(s)
             # Plot
             fig = plot_tau_phot(tau_data, pars,  tau_ph=args.tau_ph, xlim=xlim, title=tau.Name, bnames=bnames)
@@ -315,7 +316,7 @@ def main():
     if args.is_save:
         if fplot is None:
             fplot = os.path.expanduser("~/tau_{0}_t{1}.pdf".format(fname, str.replace(args.times, ':', '-')))
-        print("Save plot to {0}".format(fplot))
+        print(f"Save plot to {fplot}")
         fig.savefig(fplot, bbox_inches='tight')
     else:
         plt.show()

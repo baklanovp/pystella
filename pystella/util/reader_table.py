@@ -1,9 +1,10 @@
-import numpy as np
-import logging
 import collections
+import logging
+
+import numpy as np
 
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 
 __author__ = 'bakl'
 
@@ -83,8 +84,8 @@ def read_obs_table_header(fname, header=None, skip=0, colt=('time', 'JD', 'MJD')
                 header = line
                 break
             else:
-                raise ValueError('Could not get header. Check the file: {}. Probably skip [{}] is too large.'
-                                 .format(fname, skip))
+                raise ValueError(f'Could not get header. Check the file: {fname}. Probably skip [{skip}] is too large.'
+                                 )
             # print first lines
             if is_out:
                 line = f.readline().strip()

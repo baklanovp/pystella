@@ -3,7 +3,7 @@ import numpy as np
 __author__ = 'bakl'
 
 
-class ReddeningLaw(object):
+class ReddeningLaw:
     MW = "MW"
     LMC = "LMC"
     SMC = "SMC"
@@ -22,7 +22,7 @@ class ReddeningLaw(object):
         :param Rv: R_V
         :return:
         """
-        raise NotImplemented()
+        raise NotImplementedError()
         # wl = np.array(wl) / 1e4  # A -> microns
         # return LawPei.Almd(wl, ebv, Rv)
 
@@ -112,7 +112,7 @@ class LawFitz(ReddeningLaw):
     # see Gordon (2003) http://arxiv.org/abs/astro-ph/0305257
     Rv = {ReddeningLaw.MW: 3.1, ReddeningLaw.LMC: 3.41, ReddeningLaw.SMC: 2.74}
 
-    Names = {k: "{}: Rv={}".format(ReddeningLaw.Names[k], v) for k, v in Rv.items()}
+    Names = {k: f"{ReddeningLaw.Names[k]}: Rv={v}" for k, v in Rv.items()}
     # Names = {ReddeningLaw.MW: "Rv:3.1", LMC: "Large Magellanic Cloud", SMC: "Small Magellanic Cloud"}
 
     LAMBDA_LIM = (910, 6e4)

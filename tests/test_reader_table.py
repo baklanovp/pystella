@@ -1,8 +1,9 @@
-# coding=utf-8
-import numpy as np
 import unittest
 
+import numpy as np
+
 import pystella as ps
+
 # from pystella.rf import band
 # from pystella.rf.lc import LightCurve
 # from pystella.util.reader_table import read_table_header_float, table2curves, read_obs_table_header, curves2table

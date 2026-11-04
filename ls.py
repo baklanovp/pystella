@@ -7,8 +7,7 @@ import sys
 from os.path import dirname
 
 import pystella as ps
-
-from pystella.util.string_misc import print_table, list_to_table
+from pystella.util.string_misc import list_to_table, print_table
 
 __author__ = 'bakl'
 
@@ -78,8 +77,8 @@ def main():
     models = ps.ls.short(path, pattern=args.pattern)
 
     if len(models) == 0:
-        print("No tt-files in {0}".format(path))
-        return None
+        print(f"No tt-files in {path}")
+        return
 
     pars = args.pars.split(':')
     sep = args.sep
@@ -89,7 +88,7 @@ def main():
     elif args.is_long:
         ps.ls.long(models, path, pars, sep=sep, is_verbose=args.is_verbose)
     else:
-        print('Models: {0} in {1}'.format(len(models), path))
+        print(f'Models: {len(models)} in {path}')
         tbl = list_to_table(models.keys())
         print_table(tbl)
         # print("{0}".format(' '.join(models.keys())))

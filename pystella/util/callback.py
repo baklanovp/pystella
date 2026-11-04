@@ -1,6 +1,6 @@
+import logging
 import os
 import sys
-import logging
 
 __author__ = 'bakl'
 
@@ -52,7 +52,7 @@ def observations(args):
     return obs
 
 
-class CallBack(object):
+class CallBack:
     def __init__(self, fname, path='./', args=None, method=None, load=1):
         self._func = None
         self._path = path
@@ -134,11 +134,11 @@ class CallBack(object):
             sys.path.append(self.Path)
             py_mod = __import__(self.FileName, fromlist=['run', 'plot', 'load'])
             if hasattr(py_mod, 'run'):
-                method = getattr(__import__(self.FileName), 'run')
+                method = __import__(self.FileName).run
             elif hasattr(py_mod, 'plot'):
-                method = getattr(__import__(self.FileName), 'plot')
+                method = __import__(self.FileName).plot
             if hasattr(py_mod, 'load'):
-                method_load = getattr(__import__(self.FileName), 'load')
+                method_load = __import__(self.FileName).load
 
         if not method:
             raise Exception("Method %s not implemented" % self._fname)
@@ -168,7 +168,7 @@ class CallBack(object):
             sys.path.append(self.Path)
             py_mod = __import__(self.FileName, fromlist=['load'])
             if hasattr(py_mod, 'load'):
-                method = getattr(__import__(self.FileName), 'load')
+                method = __import__(self.FileName).load
                 # method_load = getattr(__import__(self.FileName), 'load')
 
         if not method:
@@ -205,27 +205,27 @@ class CallBack(object):
 
 class CallBackArray(CallBack):
     def __init__(self, calls, fname=None):
-        super(CallBackArray, self).__init__(fname)
+        super().__init__(fname)
         self._calls = calls
 
     def get_arg(self, idx):
-        return super(CallBackArray, self).get_arg(idx)
+        return super().get_arg(idx)
 
     def set_arg(self, idx, val):
-        super(CallBackArray, self).set_arg(idx, val)
+        super().set_arg(idx, val)
         return self
 
     def add_arg(self, val):
-        super(CallBackArray, self).add_arg(val)
+        super().add_arg(val)
 
     def put_args(self, args):
-        super(CallBackArray, self).put_args(args)
+        super().put_args(args)
 
     def plot(self, ax, dic=None):
         try:
             from collections.abc import Sequence
         except ImportError:
-            from collections import Sequence
+            from collections.abc import Sequence
 
         if dic is None:
             dic = {}

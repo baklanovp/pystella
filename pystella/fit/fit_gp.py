@@ -1,9 +1,13 @@
 import numpy as np
-
 from sklearn import gaussian_process
 from sklearn.gaussian_process import GaussianProcessRegressor
-from sklearn.gaussian_process.kernels \
-    import Matern, RBF, WhiteKernel,ConstantKernel, ExpSineSquared, RationalQuadratic
+from sklearn.gaussian_process.kernels import (
+    RBF,
+    ConstantKernel,
+    Matern,
+    RationalQuadratic,
+    WhiteKernel,
+)
 
 from pystella.rf.lc import LightCurve, SetLightCurve
 

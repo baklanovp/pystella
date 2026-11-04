@@ -1,11 +1,12 @@
-import numpy as np
 import unittest
 
+import numpy as np
+
 import pystella.rf.rad_func as rf
-import pystella.rf.spectrum as spectrum
+from pystella.rf import spectrum
+from pystella.rf.band import band_by_name
+from pystella.rf.rad_func import kcorrection_spec
 from pystella.util.phys_var import phys
-from pystella.rf.rad_func import kcorrection, kcorrection_spec
-from pystella.rf.band import is_exist, band_by_name
 
 __author__ = 'bakl'
 
@@ -41,8 +42,7 @@ class TestSpec(unittest.TestCase):
 
             kcorr = kcorrection_spec(sp, z, br, bo)
 
-            self.assertAlmostEqual(kcorr, 0., 8, "{}: For z={} kcorr should be 0. But kcorr={:.5f}.".
-                                   format(bn_rest, z, kcorr))
+            self.assertAlmostEqual(kcorr, 0., 8, f"{bn_rest}: For z={z} kcorr should be 0. But kcorr={kcorr:.5f}.")
 
     def test_spec_kcorr_with_curve(self):
         nf, start, end = 100, 10., 1e5
@@ -66,10 +66,9 @@ class TestSpec(unittest.TestCase):
 
         kcorr = kcorrection_spec(sp, z, br, bo)
 
-        print("{}: z= {} K_QR= {:.5f} kcorr= {:.5f}".format(bn_rest, z, K_QR, kcorr))
+        print(f"{bn_rest}: z= {z} K_QR= {K_QR:.5f} kcorr= {kcorr:.5f}")
 
-        self.assertAlmostEqual(K_QR, kcorr, 8, "{}: For z={} kcorr should be like K_QR. But kcorr={:.5f} K_QR= {:.5f}.".
-                               format(bn_rest, z, kcorr, K_QR))
+        self.assertAlmostEqual(K_QR, kcorr, 8, f"{bn_rest}: For z={z} kcorr should be like K_QR. But kcorr={kcorr:.5f} K_QR= {K_QR:.5f}.")
 
     def test_spec_kcorr_positive(self):
         nf = 300
@@ -86,9 +85,8 @@ class TestSpec(unittest.TestCase):
             bo = band_by_name(bn_obs)
 
             kcorr = kcorrection_spec(sp, z, br, bo)
-            print('{}: z= {}  kcorr= {}'.format(bn_rest, z, kcorr))
-            self.assertGreater(kcorr, 0., "{}: For z={} kcorr should be > 0. But kcorr={:.5f}.".
-                               format(bn_rest, z, kcorr))
+            print(f'{bn_rest}: z= {z}  kcorr= {kcorr}')
+            self.assertGreater(kcorr, 0., f"{bn_rest}: For z={z} kcorr should be > 0. But kcorr={kcorr:.5f}.")
 
     def test_spec_kcorr_zplot(self):
         import matplotlib.pyplot as plt
@@ -114,7 +112,7 @@ class TestSpec(unittest.TestCase):
         ax.plot(z_arr, kcoors, marker='o', ls='', markersize=3)
         # ax.set_ylim(-0., .3)
         ax.grid()
-        ax.set_title("{} band, Tcol= {:.0f} K".format(bn_rest, Tcolor))
+        ax.set_title(f"{bn_rest} band, Tcol= {Tcolor:.0f} K")
         ax.set_xlabel('Redshift')
         ax.set_ylabel('k-correction')
         plt.show()

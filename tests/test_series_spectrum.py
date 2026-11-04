@@ -1,7 +1,9 @@
-import numpy as np
 import unittest
 
+import numpy as np
+
 import pystella as ps
+
 # import pystella.rf.rad_func as rf
 # import pystella.rf.spectrum as spectrum
 # from pystella.util.phys_var import phys
@@ -53,7 +55,7 @@ class TestSeriesSpectrum(unittest.TestCase):
             s = self.series.get_spec(k)
             self.assertAlmostEqual(s.T_color, aT_color[k],
                                    "The temperatures shoild be the same "
-                                   "but k,time= [{},{}] s.T_color = {:f} ".format(k, t, s.T_color, aT_color[k]))
+                                   f"but k,time= [{k},{t}] s.T_color = {s.T_color:f} ")
 
     def test_series_get_T_wien(self):
         aT_wien = self.series.get_T_wien()
@@ -64,7 +66,7 @@ class TestSeriesSpectrum(unittest.TestCase):
             s = self.series.get_spec(k)
             self.assertAlmostEqual(s.T_wien, aT_wien[k],
                                    "The temperatures shoild be the same "
-                                   "but k,time= [{},{}] s.T_color = {:f} ".format(k, t, s.T_wien, aT_wien[k]))
+                                   f"but k,time= [{k},{t}] s.T_color = {s.T_wien:f} ")
 
     def test_series_redshift2obs(self):
         import matplotlib.pyplot as plt
@@ -86,10 +88,10 @@ class TestSeriesSpectrum(unittest.TestCase):
 
         # plot
         for t, sp in series:
-            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label='origin t={:f}'.format(t))
+            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label=f'origin t={t:f}')
 
         for t, sp in series_z:
-            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label='   z t={:f}'.format(t))
+            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label=f'   z t={t:f}')
 
         plt.xlabel('Freq')
         plt.ylabel('Flux')
@@ -115,10 +117,10 @@ class TestSeriesSpectrum(unittest.TestCase):
 
         # plot
         for t, sp in series:
-            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label='origin t={:f}'.format(t))
+            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label=f'origin t={t:f}')
 
         for t, sp in series_z:
-            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label='   z t={:f}'.format(t))
+            plt.plot(sp.Freq, sp.Flux, marker='', ls=':', label=f'   z t={t:f}')
 
         plt.xlabel('Freq')
         plt.ylabel('Flux')

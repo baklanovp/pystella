@@ -1,11 +1,14 @@
-# coding=utf-8
 import unittest
 
 import numpy as np
 
-from pystella.rf import extinction, band
+from pystella.rf import band, extinction
 from pystella.rf.lc import LightCurve
-from pystella.rf.light_curve_func import curves_reddening, flux_reddening_wl, flux_reddening
+from pystella.rf.light_curve_func import (
+    curves_reddening,
+    flux_reddening,
+    flux_reddening_wl,
+)
 
 __author__ = 'bakl'
 
@@ -73,8 +76,9 @@ class TestReddening(unittest.TestCase):
                         msg="Some mags were shifted more then %f." % mshift)
 
     def test_ReddeningLaw_xi(self):
-        from pystella.rf.reddening import ReddeningLaw
         import matplotlib.pyplot as plt
+
+        from pystella.rf.reddening import ReddeningLaw
 
         wl = np.logspace(3.0, np.log10(5e4), num=100)
         for law in ReddeningLaw.Modes:
@@ -88,8 +92,9 @@ class TestReddening(unittest.TestCase):
         plt.show()
 
     def test_LawPei_Almd(self):
-        from pystella.rf.reddening import LawPei
         import matplotlib.pyplot as plt
+
+        from pystella.rf.reddening import LawPei
 
         wl = np.logspace(3.0, np.log10(5e4), num=100)
         ebv = 0.074
@@ -104,8 +109,9 @@ class TestReddening(unittest.TestCase):
         plt.show()
 
     def test_LawFitz_Almd(self):
-        from pystella.rf.reddening import LawFitz
         import matplotlib.pyplot as plt
+
+        from pystella.rf.reddening import LawFitz
 
         wl = np.logspace(3.0, np.log10(5e4), num=100)
         ebv = 0.074
@@ -121,8 +127,9 @@ class TestReddening(unittest.TestCase):
 
     def test_flux_freq_with_ReddeningLaw(self):
         import matplotlib.pyplot as plt
-        from pystella.rf.reddening import ReddeningLaw
+
         import pystella.rf.rad_func as rf
+        from pystella.rf.reddening import ReddeningLaw
         from pystella.util.phys_var import phys
 
         wl = np.logspace(3.0, np.log10(5e4), num=100)
@@ -131,7 +138,7 @@ class TestReddening(unittest.TestCase):
         flux = rf.planck(freq, temperature=T)
 
         ebv = 0.074
-        plt.plot(freq, flux, color='black', label='Origin planck T={}'.format(T))
+        plt.plot(freq, flux, color='black', label=f'Origin planck T={T}')
         for mode in ReddeningLaw.Modes:
             x = freq
             y = flux_reddening(freq, flux, ebv, mode=mode)
@@ -146,8 +153,9 @@ class TestReddening(unittest.TestCase):
 
     def test_flux_wl_with_ReddeningLaw(self):
         import matplotlib.pyplot as plt
-        from pystella.rf.reddening import ReddeningLaw
+
         import pystella.rf.rad_func as rf
+        from pystella.rf.reddening import ReddeningLaw
         from pystella.util.phys_var import phys
 
         wl = np.logspace(3.0, np.log10(5e4), num=100)
@@ -158,7 +166,7 @@ class TestReddening(unittest.TestCase):
         # flux_wl = flux * freq**2 / phys.c
 
         ebv = 0.074
-        plt.plot(wl, flux_wl, color='black', label='Origin planck T={}'.format(T))
+        plt.plot(wl, flux_wl, color='black', label=f'Origin planck T={T}')
         for mode in ReddeningLaw.Modes:
             x = wl
             y = flux_reddening_wl(wl, flux_wl, ebv, mode=mode)
@@ -173,6 +181,7 @@ class TestReddening(unittest.TestCase):
 
     def test_flux_ones_with_LawFitz(self):
         import matplotlib.pyplot as plt
+
         from pystella.rf.reddening import LawFitz
         from pystella.util.phys_var import phys
 
@@ -186,10 +195,10 @@ class TestReddening(unittest.TestCase):
         law = LawFitz
         for mode in law.Modes:
             y = flux_reddening_wl(wl, flux, ebv, law=law, mode=mode)
-            plt.plot(x, y, label='Flux {}'.format(law.Names[mode]))
+            plt.plot(x, y, label=f'Flux {law.Names[mode]}')
             Almd = law.Almd(wl, ebv, Rv=law.Rv[mode])
             yy = 10.**(-0.4*Almd)
-            plt.plot(x, yy, label=r'$A_\lambda$ {}'.format(law.Names[mode]),
+            plt.plot(x, yy, label=rf'$A_\lambda$ {law.Names[mode]}',
                      marker='o', ls='', markersize='1')
 
         plt.legend()
@@ -201,7 +210,8 @@ class TestReddening(unittest.TestCase):
 
     def test_band_EXT_LAWS(self):
         import matplotlib.pyplot as plt
-        from pystella.rf.reddening import LawPei, LawFitz
+
+        from pystella.rf.reddening import LawFitz, LawPei
 
         # ebv = .074
         ebv = 1.
@@ -221,7 +231,7 @@ class TestReddening(unittest.TestCase):
             # sort
             y = y[sorti] * ebv
 
-            plt.plot(x, y, label='Bands {}'.format(lawBand), ls='--', marker='o', markersize=3)
+            plt.plot(x, y, label=f'Bands {lawBand}', ls='--', marker='o', markersize=3)
 
         markers = ['<', '>', 'd']
         for i, mode in enumerate(LawPei.Modes):
@@ -229,14 +239,14 @@ class TestReddening(unittest.TestCase):
             # nm = LawPei.Names[law]
             yy = LawPei.Almd(x, ebv, Rv=Rv)
             # yy = LawPei.Almd(x, ebv, Rv=Rv, law=LawPei.MW)
-            plt.plot(x, yy, label=r'$A_\lambda$: Pei Rv={}'.format(Rv),
+            plt.plot(x, yy, label=rf'$A_\lambda$: Pei Rv={Rv}',
                      marker=markers[i], ls='', markersize=2)
 
         for i, mode in enumerate(LawFitz.Modes):
             Rv = LawFitz.Rv[mode]
             # nm = LawFitz.Names[law]
             yy = LawFitz.Almd(x, ebv, Rv=Rv)
-            plt.plot(x, yy, label=r'$A_\lambda$: Fitz Rv={}'.format(Rv),
+            plt.plot(x, yy, label=rf'$A_\lambda$: Fitz Rv={Rv}',
                      marker=markers[i], ls='', markersize=2)
         # Rv = LawFitz.Rv[LawFitz.MW]
         # yy = LawFitz.Almd(x, ebv, Rv=Rv, law=LawFitz.MW)

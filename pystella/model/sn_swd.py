@@ -1,6 +1,7 @@
-import numpy as np
-import os
 import logging
+import os
+
+import numpy as np
 
 from pystella.util.phys_var import phys
 
@@ -69,7 +70,7 @@ class StellaShockWaveDetail:
         # idx = (np.abs(self._data['tday'] - time)).argmin()
         idx, t = self.time_nearest(time)
         if idx < 0:
-            print('Error: no the nearest time for t= {}'.format(time))
+            print(f'Error: no the nearest time for t= {time}')
             return None
         return self[idx]
         # b = self.lines2idx(idx)
@@ -84,7 +85,7 @@ class StellaShockWaveDetail:
     def evolution(self, var, nz):
         """Return the time evolution VAR in zone NZ"""
         if nz < 1 or nz > self.NzonMin:
-            raise ValueError('NZ should be in range: 0 - {}'.format(self.NzonMin))
+            raise ValueError(f'NZ should be in range: 0 - {self.NzonMin}')
 
         if var not in vars(BlockSwd):
             raise ValueError('var should be property of BlockSwd, like Zon, M, R, Vel, T, Trad, Rho, Lum, Cappa, M')
@@ -156,7 +157,7 @@ class StellaShockWaveDetailFile(StellaShockWaveDetail):
         path, fname = os.path.split(fname)
         name, ext = os.path.splitext(fname)
         self._path = path  # path to model files
-        super(StellaShockWaveDetailFile, self).__init__(name, times=None, nzon=None, data=None)
+        super().__init__(name, times=None, nzon=None, data=None)
         self.load()
 
     def __str__(self):
@@ -285,7 +286,7 @@ class BlockSwd:
 
 class BlockSwdFile(BlockSwd):
     def __init__(self, time, block, pos):
-        super(BlockSwdFile, self).__init__(time, block)
+        super().__init__(time, block)
         self._position = pos
         
     @property
@@ -394,15 +395,15 @@ def plot_swd(axs, b, **kwargs):
         axpar.plot(x, y2, color='green', ls=ls, label=r'$\log(T)$')
     else:
         y2 = b.T / tnorm
-        axpar.plot(x, y2, color='green', ls=ls, label='T{0:d}'.format(int(np.log10(tnorm))))
+        axpar.plot(x, y2, color='green', ls=ls, label=f'T{int(np.log10(tnorm)):d}')
 
     y2 = np.ma.log10(b.Lum) - np.log10(lumnorm)
     y22 = np.ma.log10(-b.Lum) - np.log10(lumnorm)
-    axpar.plot(x, y2, color='orange', ls=ls, label=r'$Lum_{{{0:d}}}$'.format(int(np.log10(lumnorm))))
-    axpar.plot(x, y22, color='brown', ls="--", label=r'$-Lum_{{{0:d}}}$'.format(int(np.log10(lumnorm))))
+    axpar.plot(x, y2, color='orange', ls=ls, label=rf'$Lum_{{{int(np.log10(lumnorm)):d}}}$')
+    axpar.plot(x, y22, color='brown', ls="--", label=rf'$-Lum_{{{int(np.log10(lumnorm)):d}}}$')
 
     y2 = b.V / vnorm
-    axpar.plot(x, y2, color='blue', ls=ls, label=r'$V_{{{0:d}}}$'.format(int(np.log10(vnorm))))
+    axpar.plot(x, y2, color='blue', ls=ls, label=rf'$V_{{{int(np.log10(vnorm)):d}}}$')
 
     if legmask & LEGEND_MASK_Rho:
         axrho.legend(loc=1, prop={'size': 8}, frameon=is_frameon, handlelength=2.5)

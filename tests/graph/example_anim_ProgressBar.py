@@ -2,12 +2,12 @@
 
 #  see https://github.com/matplotlib/matplotlib/issues/6985
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib import mlab, cm
-from matplotlib.animation import FuncAnimation
 import sys
-import time
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import cm, mlab
+from matplotlib.animation import FuncAnimation
 
 from pystella.util.ProgressBar import ProgressBar
 

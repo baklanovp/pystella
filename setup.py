@@ -1,5 +1,6 @@
 import os
-from setuptools import setup, find_packages
+
+from setuptools import find_packages, setup
 
 #
 # For packing data see https://danielsokolowski.blogspot.ru/2012/08/setuptools-includepackagedata-option.html

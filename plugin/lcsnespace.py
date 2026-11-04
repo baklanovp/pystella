@@ -3,7 +3,9 @@
 ##
 
 import os
+
 import numpy as np
+
 import pystella as ps
 
 
@@ -48,7 +50,7 @@ def plot(ax, dic=None, mag_lim=30.):
     arg = dic.get('args', [])
     fname, marker, tshift, mshift = parse_arg(arg)
 
-    print("Plot {0} [{1}]  jd_shift={2}  mshift={3}".format(fname, marker, tshift, mshift))
+    print(f"Plot {fname} [{marker}]  jd_shift={tshift}  mshift={mshift}")
 
     curves = load(dic={'args': [fname, marker, str(tshift), str(mshift)]})
 
@@ -67,12 +69,12 @@ def plot(ax, dic=None, mag_lim=30.):
         if lc.IsErr: # todo Make plot with errors
             yyerr = np.abs(lc.Err[is_good])
             # is_e = np.isnan(yyerr)
-            ax.errorbar(x, y, label='{0} {1}'.format(bname, fname), yerr=yyerr, fmt=marker,
+            ax.errorbar(x, y, label=f'{bname} {fname}', yerr=yyerr, fmt=marker,
                         color=bcolors[bname], ls='')
             # ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
             #         marker=marker, markersize=markersize)
         else:
-            ax.plot(x, y, label='{0} {1}'.format(bname, fname), color=bcolors[bname], ls='',
+            ax.plot(x, y, label=f'{bname} {fname}', color=bcolors[bname], ls='',
                     marker=marker, markersize=markersize)
 
 
@@ -87,14 +89,14 @@ def load(dic=None):
 
     obs = ps.SneSpace()
     if not obs.load(fname):
-        print("No obs data from {}".format(fname))
+        print(f"No obs data from {fname}")
         return None
 
     curves = obs.to_curves()
     timeMin = curves.TimeMin
     d = obs.comovingdist
     md = ps.rf.distance_modulus(d)
-    print("Obs data loaded from {}. BandTimeMin= {} comovingdist= {} [MD={:.2f}]".format(fname, timeMin, d, md))
+    print(f"Obs data loaded from {fname}. BandTimeMin= {timeMin} comovingdist= {d} [MD={md:.2f}]")
 
     if 'mag_lim' in dic:
         mag_lim = dic.get('mag_lim', 30.)

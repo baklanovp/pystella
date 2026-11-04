@@ -27,10 +27,10 @@ _colors = ["blue", "cyan", "brown", 'darkseagreen', 'tomato', 'olive', 'orange',
 # colors = {"B-V": "blue", 'B-V-I': "cyan", 'V-I': "brown"}
 lntypes = {"B-V": "-", 'B-V-I': "-.", 'V-I': "--",
            "u-g": "-", 'g-r-i': "-.", 'r-i': "--"}
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = list(markers.keys())
 
 
@@ -216,7 +216,7 @@ def run_scm(bands, distance, names, path, t50, t_beg, t_end, z, method='tt'):
             except ValueError as ex:
                 print(ex)
         else:
-            raise ValueError('The method [{}] for velocity computation is not supported.'.format(method))
+            raise ValueError(f'The method [{method}] for velocity computation is not supported.')
 
         if vels is None:
             print("No enough data for %s " % name)
@@ -325,7 +325,7 @@ def main(name=None):
     t_end = t50 + 10.
 
     if len(names) > 0:
-        print("Parameters: vel-method {}, time of plateau = {:f}".format(args.method_vel, t50))
+        print(f"Parameters: vel-method {args.method_vel}, time of plateau = {t50:f}")
         res = run_scm(bnames, distance, names, path, t50, t_beg, t_end, z, method=args.method_vel)
         if len(res) > 0:
             fig, ax_cache = plot_scm(res, bnames, z)

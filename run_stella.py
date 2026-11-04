@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
-import os
-import sys
 import argparse
 import logging
-
-from io import IOBase
-from sys import stdout
+import os
+import shutil
+import sys
+from datetime import datetime
+from io import IOBase, StringIO
 from select import select
 from threading import Thread
 from time import sleep
-
-from io import StringIO
-
-import shutil
-from datetime import datetime
 
 import numpy as np
 
@@ -39,7 +34,7 @@ class StreamLogger(IOBase, logging.Handler):
     _run = None
 
     def __init__(self, logger_obj, level):
-        super(StreamLogger, self).__init__()
+        super().__init__()
         self.logger_obj = logger_obj
         self.level = level
         self.pipe = os.pipe()
@@ -80,17 +75,17 @@ class StreamLogger(IOBase, logging.Handler):
 
 class LevelRangeFilter(logging.Filter):
     def __init__(self, min_level, max_level, name=''):
-        super(LevelRangeFilter, self).__init__(name)
+        super().__init__(name)
         self._min_level = min_level
         self._max_level = max_level
 
     def filter(self, record):
-        return super(LevelRangeFilter, self).filter(record) and (
+        return super().filter(record) and (
             self._min_level is None or self._min_level <= record.levelno) and (
                    self._max_level is None or record.levelno < self._max_level)
 
 
-class Runner(object):
+class Runner:
     def __init__(self, config):
         self._config = config
 
@@ -111,7 +106,7 @@ class Runner(object):
         :return:
         """
         if nline < 1:
-            raise ValueError('nline should be more 0: {}'.format(nline))
+            raise ValueError(f'nline should be more 0: {nline}')
 
         nline -= 1  # shift to zero as array indexes
 
@@ -135,7 +130,7 @@ class Runner(object):
                 else:
                     (prefix, sep1, suffix) = filename, '', ''
                 (predir, sep2, nm) = prefix.rpartition('/')
-                subs[i] = '{}{}{}{}{}'.format(predir, sep2, mname, sep1, suffix)
+                subs[i] = f'{predir}{sep2}{mname}{sep1}{suffix}'
         newline = '  '.join(subs)
 
         # add new line at nline position
@@ -143,38 +138,36 @@ class Runner(object):
         # write to the file
         if not is_demo:
             with open(fname, "w") as fout:
-                for l in lines:
-                    fout.write(l)
+                fout.writelines(lines)
         else:
-            logger.info('Demo: to {} add line \n {} '.format(fname, newline))
+            logger.info(f'Demo: to {fname} add line \n {newline} ')
 
     @staticmethod
     def cp_sample(fin, fout, mode=1, is_demo=False):
         if os.path.exists(fout):
             if mode == 2:
-                raise ValueError('The target file: {}  is exist.'.format(fout))
+                raise ValueError(f'The target file: {fout}  is exist.')
             if mode == 1:
-                logger.warning('The target file: {} was exist and left unchanged.'.format(fout))
+                logger.warning(f'The target file: {fout} was exist and left unchanged.')
                 return
 
-            logger.warning('The target file: {}  was rewritten.'.format(fout))
-        logger.info(' Copy  {} to {}'.format(fin, fout))
+            logger.warning(f'The target file: {fout}  was rewritten.')
+        logger.info(f' Copy  {fin} to {fout}')
 
         try:
             if not is_demo:
                 shutil.copy2(fin, fout)
             else:
-                logger.info('Demo:  copy {}  to {}'.format(fin, fout))
+                logger.info(f'Demo:  copy {fin}  to {fout}')
         except shutil.SameFileError:
-            logger.info('    {} and {} are the same file'.format(fin, fout))
-            pass
+            logger.info(f'    {fin} and {fout} are the same file')
 
     @staticmethod
     def eval_cmd_log2(cmd, path, is_demo=False, **kwargs):
         import subprocess
         # # subprocess.check_output(['ls','-l']) #all that is technically needed...
         # print        subprocess.check_output(['ls', '-l'])
-        logger.info(' Run cmd: {}   in {}'.format(cmd, path))
+        logger.info(f' Run cmd: {cmd}   in {path}')
         stdin = kwargs.get('stdin', None)
         stdin_flag = None
         if not is_demo:
@@ -210,7 +203,7 @@ class Runner(object):
             return proc.returncode, False, False  #, stdout, stderr
         else:
             returncode, stdout, stderr = 0, False, False
-            logger.info('Demo: system cmd: {} : '.format(cmd))
+            logger.info(f'Demo: system cmd: {cmd} : ')
             return returncode, stdout, stderr
 
     @staticmethod
@@ -222,7 +215,7 @@ class Runner(object):
         stdin = kwargs.get('stdin', None)
         stdin_flag = None
         if not is_demo:
-            logger.info(' Run cmd: {}   in {}'.format(cmd, path))
+            logger.info(f' Run cmd: {cmd}   in {path}')
 
             # External script output
             logger.info(
@@ -231,7 +224,7 @@ class Runner(object):
             return 0, False, False
         else:
             returncode, stdout, stderr = 0, '', ''
-            logger.info('Demo: system cmd: {} : '.format(cmd))
+            logger.info(f'Demo: system cmd: {cmd} : ')
             return returncode, stdout, stderr
 
     @staticmethod
@@ -239,7 +232,7 @@ class Runner(object):
         import subprocess
         # # subprocess.check_output(['ls','-l']) #all that is technically needed...
         # print        subprocess.check_output(['ls', '-l'])
-        logger.info(' Run cmd: {}   in {}'.format(cmd, path))
+        logger.info(f' Run cmd: {cmd}   in {path}')
         stdin = kwargs.get('stdin', None)
         stdin_flag = None
         if not is_demo:
@@ -255,7 +248,7 @@ class Runner(object):
             return proc.returncode, stdout, stderr
         else:
             returncode, stdout, stderr = 0, '', ''
-            logger.info('Demo: system cmd: {} : '.format(cmd))
+            logger.info(f'Demo: system cmd: {cmd} : ')
             return returncode, stdout, stderr
 
     def run(self, mname, is_sys=False, is_demo=False):
@@ -283,16 +276,16 @@ class Runner(object):
                 fname = os.path.join(self.Cfg.Root, self.Cfg.get(sec, 'file_add_line'))
 
                 self.add_line(fname, mname, pattern=pattern, is_demo=is_demo)
-                logger.info(' {}: Added new line to {} with pattern= {}'.format(sec, fname, pattern))
+                logger.info(f' {sec}: Added new line to {fname} with pattern= {pattern}')
 
             if 'sample' in opts:
                 fname = os.path.join(self.Cfg.Root, self.Cfg.get(sec, 'sample'))
                 extension = os.path.splitext(fname)[1]
-                fout = os.path.join(os.path.dirname(fname), '{}{}'.format(mname, extension))
+                fout = os.path.join(os.path.dirname(fname), f'{mname}{extension}')
                 self.cp_sample(fname, fout, mode=mode_sample, is_demo=is_demo)
 
             if mode_sample == -1:
-                cmd = './delstel.pl  {};'.format(mname)
+                cmd = f'./delstel.pl  {mname};'
                 return_code, stdout, stderr = self.eval_cmd(cmd, path, is_demo=is_demo)
 
                 
@@ -303,15 +296,15 @@ class Runner(object):
 
                 if stdout:
                     for line in stdout.decode('utf8').strip().split("\n"):
-                        logger.info('stdout: {}'.format(line))
+                        logger.info(f'stdout: {line}')
 
                 if stderr:
                     for line in stderr.decode('utf8').strip().split("\n"):
-                        logger.error('stderr: {}'.format(line))
+                        logger.error(f'stderr: {line}')
                         # logger.error(line)
 
 
-class Config(object):
+class Config:
     def __init__(self, fname, isload=True):
         self._fconfig = fname
         self._parser = None
@@ -335,7 +328,7 @@ class Config(object):
             self._parser = parser
             return True
         else:
-            raise ValueError('Problem with reading the config file {}'.format(self.ConfigFile))
+            raise ValueError(f'Problem with reading the config file {self.ConfigFile}')
 
     @property
     def ConfigFile(self):
@@ -468,14 +461,14 @@ def main():
             sys.exit(2)
 
     models = args.input
-    logger.info(' Run {} for  config: {}'.format(models, fconfig))
+    logger.info(f' Run {models} for  config: {fconfig}')
     cfg = Config(fconfig)
     # cfg.print()
 
     runner = Runner(cfg)
 
     for mname in models:
-        logger.info(' Start runner for the model: {} in {} '.format(mname, cfg.Root))
+        logger.info(f' Start runner for the model: {mname} in {cfg.Root} ')
         runner.run(mname, is_sys=args.is_sys, is_demo=args.is_show_only)
 
 

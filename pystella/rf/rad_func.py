@@ -1,11 +1,13 @@
 # origin:  https://github.com/iancze/Pysplotter/blob/master/photometry.py
 
 import numpy as np
-from ..util.phys_var import phys as p, phys
+
+from ..util.phys_var import phys
+from ..util.phys_var import phys as p
 
 
 def distance_modulus(distance):
-    """Given a distance in parsecs, returns the value :math:`m - M`, a characteristic value used to convert
+    r"""Given a distance in parsecs, returns the value :math:`m - M`, a characteristic value used to convert
     from apparent magnitude :math:`m` to absolute magnitude, :math:`M`.
     Uses the formula from Carroll and Ostlie, where :math:`d` is in parsecs
     .. math::   m - M = 5 \log_{10}(d) - 5 = 5 \log_{10}(d/10)"""
@@ -64,7 +66,7 @@ def planck_partition(nu, temperature):
 def planck(x, temperature, inp="Hz", out="freq"):
     """General Planck blackbody function.
     Specify `inp` for whether one desires input as wavelength [Angstroms(A), cm] or frequency [Hz].
-    Specify `out` for whether one desires output as :math:`B_\lambda` or :math:`B_\nu`."""
+    Specify `out` for whether one desires output as :math:`B_\\lambda` or :math:`B_\nu`."""
     if out == "freq":
         nu = val_to_hz(x, inp)
         return 2 * p.h / p.c ** 2 * nu ** 3 * planck_partition(nu, temperature)
@@ -167,23 +169,23 @@ def kcorrection(series, z, bn_rest, bn_obs, is_verbose=False):
     :param is_verbose: if True print info
     :return: iterator for tuple of (t, k)
     """
-    from ..rf.band import is_exist, band_by_name
+    from ..rf.band import band_by_name, is_exist
 
     if not is_exist(bn_rest):
-        raise ValueError('No such rest band: {}'.format(bn_rest))
+        raise ValueError(f'No such rest band: {bn_rest}')
     if not is_exist(bn_obs):
-        raise ValueError('No such obs band: {}'.format(bn_obs))
+        raise ValueError(f'No such obs band: {bn_obs}')
 
     br = band_by_name(bn_rest)
     bo = band_by_name(bn_obs)
 
     if is_verbose:
-        print("Run k-correction with z={} band_rest={}  band_obs={} ".format(z, bn_rest, bn_obs))
+        print(f"Run k-correction with z={z} band_rest={bn_rest}  band_obs={bn_obs} ")
 
     for i, (t, spec) in enumerate(series):
         k = kcorrection_spec(spec, z, br, bo)
         if is_verbose:
-            print(" t={}  kcorr={}".format(t, k))
+            print(f" t={t}  kcorr={k}")
         yield t, k
 
 
@@ -202,6 +204,7 @@ def kcorrection_spec_2band(spec, z, br, bo, is_photons=True, is_vega=False):
     :return:  kcorrection
     """
     from scipy import integrate
+
     from ..util.math import log_interp1d
 
     log_interp = log_interp1d(spec.Wl, spec.FluxWl)
@@ -255,6 +258,7 @@ def kcorrection_spec(spec, z, b, is_photons=True, is_vega=False):
     :return:  kcorrection
     """
     from scipy import integrate
+
     from ..util.math import log_interp1d
 
     log_interp = log_interp1d(spec.Wl, spec.FluxWl)

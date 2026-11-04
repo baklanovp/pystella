@@ -1,12 +1,13 @@
 import os
 import sys
 import unittest
+
 import numpy as np
 
 ROOT_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIRECTORY)
 
-import pystella.rf.band as band
+from pystella.rf import band
 from pystella.rf.rad_func import Flux2MagAB, MagAB2Flux
 from pystella.util.phys_var import phys
 
@@ -81,7 +82,7 @@ class BandTests(unittest.TestCase):
         for bname, wl in wl_eff.items():
             b = band.band_by_name(bname)
             res = b.wl_eff_angs
-            print('{} {:.0f} VS {:.0f}'.format(bname, res, wl))
+            print(f'{bname} {res:.0f} VS {wl:.0f}')
             self.assertAlmostEqual(res, wl, delta=wl * 0.03, msg="The effective wavelength of band %s equals %f. "
                                                                  "Should be %f" % (b.Name, res, wl))
 
@@ -94,9 +95,9 @@ class BandTests(unittest.TestCase):
         for bname, wl in wl_fwhm.items():
             b = band.band_by_name(bname)
             res = b.fwhm
-            print('{} {:.3e} VS {:.3e}'.format(bname, res, wl))
+            print(f'{bname} {res:.3e} VS {wl:.3e}')
             self.assertAlmostEqual(res, wl, delta=wl * 0.1,
-                                   msg="The fwhm of band {} equals {:.3e}.  Should be {:.3e}".format(b.Name, res, wl))
+                                   msg=f"The fwhm of band {b.Name} equals {res:.3e}.  Should be {wl:.3e}")
 
     def test_band_uniform(self):
         b = band.BandUni()

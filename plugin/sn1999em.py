@@ -2,11 +2,12 @@
 #  Data of SN 1999em
 ##
 
-import numpy as np
 import os
 
+import numpy as np
+
 from pystella.rf import band
-from pystella.rf.lc import SetLightCurve, LightCurve
+from pystella.rf.lc import LightCurve, SetLightCurve
 
 sn_path = os.path.expanduser('~/Sn/my/obs/sn/sn1999em')
 

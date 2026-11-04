@@ -1,5 +1,5 @@
 import unittest
-from os.path import join, dirname, abspath
+from os.path import abspath, dirname, join
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,7 +35,7 @@ class TestStellaLightCurves(unittest.TestCase):
 
         print(ps.first(curves).Time[:3])
         self.assertTrue(np.any(ps.first(curves).Time >= t_beg),
-                        msg="There ara values Time less then t_beg = {}".format(t_beg))
+                        msg=f"There ara values Time less then t_beg = {t_beg}")
 
     def test_stella_curves_VS_tt_plot(self):
         from pystella.rf.band import colors
@@ -100,7 +100,7 @@ class TestStellaLightCurves(unittest.TestCase):
         mag_dif = []
         for b in bands:
             y = curves.get(b).Mag - curves_mags.get(b).Mag
-            axDM.plot(x, y, label="Delta {}".format(b))
+            axDM.plot(x, y, label=f"Delta {b}")
             print(b, y)
             
         axDM.set_xlim(xlim)

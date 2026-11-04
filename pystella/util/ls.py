@@ -1,5 +1,6 @@
 import os
 import sys
+
 from pystella.model.stella import Stella, stella_extensions
 
 
@@ -26,7 +27,7 @@ def long(models, path='.', pars=('R', 'M', 'Mni', 'E'), sep=' |', is_verbose=Fal
     s1 = '{:>40s} '.format('Name')
     s2 = '{:40s} '.format('-' * 40)
     for k in pars:
-        s1 += '{} {:>3s}({:4s})'.format(sep, k, units[k])
+        s1 += f'{sep} {k:>3s}({units[k]:4s})'
         s2 += '{}  {:8s}'.format(sep, '-' * 8)
     s1 += '{}  {}'.format(sep, 'comment')
     s2 += '{}  {}'.format(sep, '-' * 8)
@@ -42,12 +43,12 @@ def long(models, path='.', pars=('R', 'M', 'Mni', 'E'), sep=' |', is_verbose=Fal
         if stella.is_tt:
             info = stella.get_tt().Info
             try:
-                s = '{:>40s} '.format(info.Name)
+                s = f'{info.Name:>40s} '
                 for k in pars:
                     v = getattr(info, k)
-                    s += '{}  {:8.3f}'.format(sep, v)
+                    s += f'{sep}  {v:8.3f}'
                     dat[k] = v
-                s += '{}  {}'.format(sep, exts)
+                s += f'{sep}  {exts}'
                 print(s)
             except KeyError as ex:
                 print("| %40s |  %8s |  %6s | %6s | %s  | KeyError: %s" % (info.Name, '', '', '', exts, ex))
@@ -77,7 +78,7 @@ def summary(models, path='.', pars=('R', 'M', 'Mni', 'E'), sep='  ', is_verbose=
         if stella.is_tt:
             tt_info = stella.get_tt().Info
             try:
-                for k in data.keys():
+                for k in data:
                     v = getattr(tt_info, k)
                     if v not in data[k]:
                         data[k].append(v)
@@ -85,14 +86,14 @@ def summary(models, path='.', pars=('R', 'M', 'Mni', 'E'), sep='  ', is_verbose=
                 print(" KeyError: %s. %s" % (tt_info.Name, ex))
         else:
             if is_verbose:
-                print("{0} No tt.".format(stella))
+                print(f"{stella} No tt.")
     if len(list(data.values())[0]) > 0:
-        print('Summary in {}'.format(path))
-        for k in data.keys():
-            print("{:5s} {}".format(k, sep.join(map(str, sorted(data[k])))))
+        print(f'Summary in {path}')
+        for k in data:
+            print(f"{k:5s} {sep.join(map(str, sorted(data[k])))}")
     else:
         if is_verbose:
-            print('No tt-files in {}'.format(path))
+            print(f'No tt-files in {path}')
 
 
 def short(path='./', pattern='*', exts=stella_extensions):
@@ -102,9 +103,9 @@ def short(path='./', pattern='*', exts=stella_extensions):
     :param exts: set of extensions
     :return: None
    """
+    import fnmatch
     from os import listdir
     from os.path import isfile, join
-    import fnmatch
 
     files = [f for f in listdir(path) if isfile(join(path, f)) and fnmatch.fnmatch(f, pattern)]
     models = {}
@@ -112,7 +113,7 @@ def short(path='./', pattern='*', exts=stella_extensions):
         name, ext = os.path.splitext(f)
         ext = ext.replace('.', '')
         if ext in exts:
-            if name in models.keys():
+            if name in models:
                 models[name] += ' ' + ext
             else:
                 models[name] = ext

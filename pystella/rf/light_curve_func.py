@@ -1,16 +1,17 @@
 from __future__ import annotations
+
 import csv
 import os
 
 import numpy as np
 
-from .rad_func import Fnu2Fwl, Fwl2Fnu
-from pystella.util.phys_var import phys
 from pystella.model.stella import Stella
+from pystella.util.phys_var import phys
+
 from . import extinction
 from .lc import LightCurve, SetLightCurve
-from .reddening import ReddeningLaw
-from .reddening import LawFitz
+from .rad_func import Fnu2Fwl, Fwl2Fnu
+from .reddening import LawFitz, ReddeningLaw
 
 __author__ = 'bakl'
 
@@ -35,7 +36,7 @@ def compute_mag(name, path, bands, ext=None, z=0., distance=10., magnification=1
     """
     model = Stella(name, path=path)
     if is_show_info:
-        print('')
+        print()
         model.info()
 
     if not model.is_ph:
@@ -83,15 +84,15 @@ def curves_save_mags(curves, fname, sep='\t'):
         print("The curves has different time arrays.")
         print("  LC  |  len(time)  ")
         for lc in curves:
-            print("{:40s}   {:d}".format(lc.Name, len(lc.Time)))
+            print(f"{lc.Name:40s}   {len(lc.Time):d}")
         return False
 
     with open(fname, 'w') as f:
         writer = csv.writer(f, delimiter=sep, quotechar='|', quoting=csv.QUOTE_MINIMAL)
-        writer.writerow(['{:^8s}'.format(x) for x in ['time'] + curves.BandNames])
+        writer.writerow([f'{x:^8s}' for x in ['time'] + curves.BandNames])
         for i, (row) in enumerate(zip(curves.TimeCommon, *[curves.get(b).Mag for b in curves.BandNames])):
             # row = row[-1:] + row[:-1]  # make time first column
-            writer.writerow(['{:8.3f}'.format(x) for x in row])
+            writer.writerow([f'{x:8.3f}' for x in row])
             # writer.writerow(['{:3.4e}'.format(x) for x in row])
 
     return True
@@ -146,7 +147,7 @@ def curves_save(curves, fname, sep='\t', is_mix=False):
         print("The curves has different time arrays.")
         print("  LC  |  len(time)  ")
         for lc in curves:
-            print("{:40s}   {:d}".format(lc.Name, len(lc.Time)))
+            print(f"{lc.Name:40s}   {len(lc.Time):d}")
         arr = curves2nparraymix(curves)
         fmt_header = "%8s " * len(arr.dtype.names)
         header = fmt_header % arr.dtype.names
@@ -167,7 +168,7 @@ def curves_read(fname, is_out=False):
     """
     from pystella.util.reader_table import read_obs_table_header, table2curves
     if not os.path.exists(fname):
-        raise("No file to read: {}".format(fname))
+        raise(f"No file to read: {fname}")
 
     from pystella.rf import band
     band.Band.load_settings()
@@ -230,8 +231,8 @@ def curves_read_mix(fname, dtype=None,
             lc = LightCurve(b, t, m, e)
             curves.add(lc)
         else:
-            print('Could read the light curve. There is no band: {}. '
-                  'You may try to add it to dir data/bands'.format(bname))
+            print(f'Could read the light curve. There is no band: {bname}. '
+                  'You may try to add it to dir data/bands')
     if is_full:
         return curves, lc_data
 
@@ -252,7 +253,7 @@ def curves2nparray(curves, is_lum=False):
         print("The curves has different time arrays.")
         print("  LC  |  len(time)  ")
         for lc in curves:
-            print("{:40s}   {:d}".format(lc.Name, len(lc.Time)))
+            print(f"{lc.Name:40s}   {len(lc.Time):d}")
         return None
 
     dtype = {'names': ['time']}
@@ -348,7 +349,7 @@ def curves_compute(name, path, bands, z=0., distance=10., magnification=1.,
         raise ValueError("Error: No spectral data for: " + str(model))
 
     if is_show_info:
-        print('')
+        print()
         model.info()
 
     serial_spec = model.get_ph(t_diff=t_diff, t_beg=t_beg, t_end=t_end)
@@ -406,7 +407,7 @@ def flux_reddening_wl(wl, flux_wl, ebv, Rv=None, law=LawFitz, mode=ReddeningLaw.
 
 
 def series_spec_reddening(series, ebv, Rv=None, law=LawFitz, mode=ReddeningLaw.MW):
-    from pystella.rf.spectrum import Spectrum, SeriesSpectrum
+    from pystella.rf.spectrum import SeriesSpectrum, Spectrum
     res = SeriesSpectrum(series.Name)
     for k, t in enumerate(series.Time):
         s = series.get_spec(k)
@@ -460,8 +461,8 @@ def curves_reddening(curves, ebv, z=None, law=extinction.law_default, is_info=Tr
 def mags_save(dictionary, bands, fname):
     with open(fname, 'wb') as f:
         writer = csv.writer(f, delimiter='\t')
-        writer.writerow(['{:^8s}'.format(x) for x in ['time'] + bands])
-        for i, (row) in enumerate(zip(*[dictionary[k] for k in 'time'.split() + bands])):
+        writer.writerow([f'{x:^8s}' for x in ['time'] + bands])
+        for i, (row) in enumerate(zip(*[dictionary[k] for k in ['time'] + bands])):
             # row = row[-1:] + row[:-1]  # make time first column
-            writer.writerow(['{:8.3f}'.format(x) for x in row])
+            writer.writerow([f'{x:8.3f}' for x in row])
             # writer.writerow(['{:3.4e}'.format(x) for x in row])

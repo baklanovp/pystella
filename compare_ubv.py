@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 ###!/usr/bin/python3
 
+import getopt
 import os
 import sys
-import getopt
 from os.path import dirname
-import numpy as np
 
-from matplotlib import gridspec
 import matplotlib.pyplot as plt
-from pystella.model.stella import Stella
+import numpy as np
+from matplotlib import gridspec
 
+from pystella.model.stella import Stella
 from pystella.rf import band
 
 __author__ = 'bakl'
@@ -23,10 +23,10 @@ _colors = ["blue", "cyan", "brown", 'darkseagreen', 'tomato', 'olive', 'orange',
 lntypes = dict(U="-", B="-", V="-", R="-", I="-",
                UVM2="-.", UVW1="-.", UVW2="-.",
                u="--", g="--", r="--", i="--", z="--")
-markers = {u'D': u'diamond', 6: u'caretup', u's': u'square', u'x': u'x',
-           5: u'caretright', u'^': u'triangle_up', u'd': u'thin_diamond', u'h': u'hexagon1',
-           u'+': u'plus', u'*': u'star', u'o': u'circle', u'p': u'pentagon', u'3': u'tri_left',
-           u'H': u'hexagon2', u'v': u'triangle_down', u'8': u'octagon', u'<': u'triangle_left'}
+markers = {'D': 'diamond', 6: 'caretup', 's': 'square', 'x': 'x',
+           5: 'caretright', '^': 'triangle_up', 'd': 'thin_diamond', 'h': 'hexagon1',
+           '+': 'plus', '*': 'star', 'o': 'circle', 'p': 'pentagon', '3': 'tri_left',
+           'H': 'hexagon2', 'v': 'triangle_down', '8': 'octagon', '<': 'triangle_left'}
 markers = markers.keys()
 
 
@@ -75,7 +75,7 @@ def plot_all(models_dic, bands, title='', is_time_points=True):
             if is_time_points:
                 integers = [np.abs(x - t).argmin() for t in t_points]  # set time points
                 for (X, Y) in zip(x[integers], y[integers]):
-                    ax.annotate('{:.0f}'.format(X), xy=(X, Y), xytext=(-10, 20), ha='right',
+                    ax.annotate(f'{X:.0f}', xy=(X, Y), xytext=(-10, 20), ha='right',
                                 textcoords='offset points', color=bcolor,
                                 arrowprops=dict(arrowstyle='->', shrinkA=0))
 

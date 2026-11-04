@@ -1,6 +1,6 @@
 __author__ = 'bakl'
 
-from .fit_lc import FitLc, FitLcResult
-from .fit_mpfit import FitMPFit
-from .fit_mcmc import FitMCMC
 from . import mpfit
+from .fit_lc import FitLc, FitLcResult
+from .fit_mcmc import FitMCMC
+from .fit_mpfit import FitMPFit

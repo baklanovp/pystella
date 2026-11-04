@@ -2,12 +2,11 @@
 #  Plot from file
 ##
 
-import os
 import logging
+import os
 
 import pystella.util.reader_table as rtbl
-from pystella import first
-from pystella.velocity import VelocityCurve, SetVelocityCurve, VelocityException
+from pystella.velocity import SetVelocityCurve, VelocityCurve, VelocityException
 
 logger = logging.getLogger(__name__)
 # logger.setLevel(logging.INFO)
@@ -25,15 +24,15 @@ def vels_plot(vels, ax, fname='', **kwargs):
     for vel_o in vels:
         x = vel_o.Time
         y = vel_o.Vel / vnorm
-        print('{0} {1}'.format(vel_o.Name, fname), y)
+        print(f'{vel_o.Name} {fname}', y)
         if vel_o.IsErr:
             yyerr = abs(vel_o.Err) / vnorm
-            ax.errorbar(x, y, label='{0} {1}'.format(vel_o.Name, fname), yerr=yyerr, fmt=marker,
+            ax.errorbar(x, y, label=f'{vel_o.Name} {fname}', yerr=yyerr, fmt=marker,
                         color=color, ls='')
         else:
-            ax.plot(x, y, label='{0} {1}'.format(vel_o.Name, fname), color=color, ls='',
+            ax.plot(x, y, label=f'{vel_o.Name} {fname}', color=color, ls='',
                     marker=marker, markersize=markersize)
-    ax.set_ylabel('Velocity [{:.0e} km/s]'.format(vnorm / 1e5))
+    ax.set_ylabel(f'Velocity [{vnorm / 1e5:.0e} km/s]')
     ax.legend(loc=0)
 
 
@@ -74,7 +73,7 @@ def plot(ax, dic=None, colt=('time', 'JD', 'MJD')):
     dic['tshift'] = tshift
     dic['vshift'] = vshift
 
-    logger.info("Plot {0} [{1}]  jd_shift={2}  mshift={3}".format(fname, marker, tshift, vshift))
+    logger.info(f"Plot {fname} [{marker}]  jd_shift={tshift}  mshift={vshift}")
 
     # read data
     if is_load:
@@ -84,7 +83,7 @@ def plot(ax, dic=None, colt=('time', 'JD', 'MJD')):
         tbl, cols_data = rtbl.read_obs_table_header(fname, is_out=True)
         vel_o = tbl2vel(tbl, cname, colt, vshift)
         vel_o.tshift = tshift
-        vels_o = SetVelocityCurve("Vel-{}".format(fname))
+        vels_o = SetVelocityCurve(f"Vel-{fname}")
         vels_o.add(vel_o)
 
     # print(ax)
@@ -127,7 +126,7 @@ def load(dic=None, colt=('time', 'JD', 'MJD')):
     if len(arg) > 0:
         vshift = float(arg.pop(0))
 
-    logger.info("Load {0} tshift={1}  vshift={2}".format(fname, tshift, vshift))
+    logger.info(f"Load {fname} tshift={tshift}  vshift={vshift}")
     # print("cnames: {0} }".format(cnames))
 
     # read data
@@ -135,7 +134,7 @@ def load(dic=None, colt=('time', 'JD', 'MJD')):
     tbl, cols_data = rtbl.read_obs_table_header(fname, colt=colt, include_names=cnames,
                                                 include_patterns=cpatterns, is_out=is_debug)
 
-    vels_o = SetVelocityCurve("Vel-{}".format(fname))
+    vels_o = SetVelocityCurve(f"Vel-{fname}")
     for i, cname in cols_data.items():
         vel_o = tbl2vel(tbl, cname, colt, vshift)
         vels_o.add(vel_o)

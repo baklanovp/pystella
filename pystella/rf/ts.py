@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class TimeSeries(object):
+class TimeSeries:
     """Data of f(t)"""
 
     def __init__(self, name, time, values, errs=None, tshift=0.):
@@ -101,8 +101,7 @@ class TimeSeries(object):
     @classmethod
     def Merge(cls, ts1, ts2):
         if ts1.Name != ts2.Name:
-            raise ValueError("Merging is possible only for the same filters: {} VS {}".
-                             format(ts1.Name, ts2.Name))
+            raise ValueError(f"Merging is possible only for the same filters: {ts1.Name} VS {ts2.Name}")
         nm = ts1.Name
         t = np.concatenate((ts1.Time, ts2.Time))
         v = np.concatenate((ts1.V, ts2.V))
@@ -142,7 +141,7 @@ class TimeSeries(object):
         return new
 
 
-class SetTimeSeries(object):
+class SetTimeSeries:
     """Set of the TimeSeries"""
 
     def __init__(self, name='SetTimeSeries'):

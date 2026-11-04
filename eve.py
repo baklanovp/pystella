@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 
 import logging
-# import numpy as np
 
+# import numpy as np
 import pystella.model.sn_eve as sneve
 import pystella.rf.light_curve_plot as lcp
 from pystella import phys
 
 try:
-    import matplotlib.pyplot as plt
     import matplotlib.lines as mlines
+    import matplotlib.pyplot as plt
 
     mpl_logger = logging.getLogger('matplotlib')
     mpl_logger.setLevel(logging.ERROR)
@@ -37,8 +37,8 @@ level = logging.INFO
 __author__ = 'bakl'
 
 
-markers = {u'x': u'x', u'o': u'circle', u'v': u'triangle_down', u'd': u'thin_diamond',
-           u'+': u'plus', u'*': u'star', u'<': u'triangle_left'}
+markers = {'x': 'x', 'o': 'circle', 'v': 'triangle_down', 'd': 'thin_diamond',
+           '+': 'plus', '*': 'star', '<': 'triangle_left'}
 markers_style = list(markers.keys())
 lines_style = lcp.linestyles
 
@@ -367,15 +367,15 @@ def main():
             fname = fname.replace('.rho', '')
             f = fname + '.abn'
             if eve.write_abn(f, is_header=True):
-                print(" abn has been saved to {}".format(f))
+                print(f" abn has been saved to {f}")
             else:
-                print("Error with abn saving to {}".format(f))
+                print(f"Error with abn saving to {f}")
             # f = fname + '.eve.hyd'
             f = fname + '.hyd'
             if eve.write_hyd(f):
-                print(" hyd has been saved to {}".format(f))
+                print(f" hyd has been saved to {f}")
             else:
-                print("Error with hyd saving to {}".format(f))
+                print(f"Error with hyd saving to {f}")
 
             continue
 
@@ -424,11 +424,11 @@ def main():
             if args.is_verb:
                 m_tot = 0.
                 m_ni56 = 0.
-                print('{:22s}: '.format(eve.Name))   
+                print(f'{eve.Name:22s}: ')   
                 for n, m in eve.mass_tot_el().items():
                     m_tot += m
                     print(f'{n} {m/phys.M_sun:.3e}')
-                print('  m_tot= {:6.3f}    m_tot(El)= {:6.3f} '.format(eve.m_tot/phys.M_sun, m_tot/phys.M_sun))   
+                print(f'  m_tot= {eve.m_tot/phys.M_sun:6.3f}    m_tot(El)= {m_tot/phys.M_sun:6.3f} ')   
 
                 # eve.chem_norm()
 

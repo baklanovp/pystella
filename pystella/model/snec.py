@@ -1,7 +1,7 @@
-import os
-import numpy as np
 import logging
+import os
 
+import numpy as np
 
 from pystella.model.sn_eve import PreSN
 from pystella.util.phys_var import phys
@@ -16,7 +16,6 @@ try:
 except ImportError:
     logging.debug('matplotlib failed to import', exc_info=True)
     is_matplotlib = False
-    pass
 # logger.setLevel(logging.INFO)
 # logging.basicConfig(stream=sys.stderr, level=logging.DEBUG)
 
@@ -30,7 +29,7 @@ logger.setLevel(logging.INFO)
 # 1.0d0 1.0d0 4.0d0 12.0d0 16.0d0 20.0d0 24.0d0 28.0d0 32.0d0 36.0d0 40.0d0 44.0d0 48.0d0 52.0d0 56.0d0
 # 0.0d0 1.0d0 2.0d0  6.0d0  8.0d0 10.0d0 12.0d0 14.0d0 16.0d0 18.0d0 20.0d0 22.0d0 24.0d0 26.0d0 28.0d0
 
-snec_elements = "NN H He C O Ne Mg Si S Ar Ca Ti Cr Fe Ni".split()
+snec_elements = ["NN", "H", "He", "C", "O", "Ne", "Mg", "Si", "S", "Ar", "Ca", "Ti", "Cr", "Fe", "Ni"]
 
 snec_elements_Z_str = "0.0 1.0 2.0  6.0  8.0 10.0 12.0 14.0 16.0 18.0 20.0 22.0 24.0 26.0 28.0"
 snec_elements_Z = [float(s) for s in snec_elements_Z_str.split()]
@@ -50,7 +49,7 @@ snec_el_lntypes['O'] = '-'
 snec_el_lntypes['C'] = '-'
 snec_el_lntypes['Ni56'] = '-'
 
-snec_profile_cols = "i M R T Rho V".split()
+snec_profile_cols = ["i", "M", "R", "T", "Rho", "V"]
 
 
 class Snec:
@@ -158,7 +157,7 @@ class Snec:
         self._profile_file = fname
         logger.info('Load profile data from  %s' % self.profile_file)
 
-        use_cols = list(range(0, len(snec_profile_cols)))
+        use_cols = list(range(len(snec_profile_cols)))
         dtype = np.dtype({'names': snec_profile_cols, 'formats': [float] * len(snec_profile_cols)})
         self._profile = np.loadtxt(self.profile_file, skiprows=1, dtype=dtype, usecols=use_cols)
         return self
@@ -175,9 +174,8 @@ class Snec:
         logger.info(' Write profile-data to %s' % fname)
         zones = range(1, self.nzon + 1)
         with open(fname, 'w') as f:
-            f.write('{:6d}\n'.format(self.nzon))
-            for _ in zip(zones, self.pmass, self.pradius, self.ptemp, self.prho, self.pvel):
-                f.write('%4d  %12.5e %12.5e %12.5e %12.5e %12.5e\n' % _)
+            f.write(f'{self.nzon:6d}\n')
+            f.writelines('%4d  %12.5e %12.5e %12.5e %12.5e %12.5e\n' % _ for _ in zip(zones, self.pmass, self.pradius, self.ptemp, self.prho, self.pvel))
         return os.path.isfile(fname)
 
     def el(self, el):
@@ -193,7 +191,7 @@ class Snec:
         if not self.is_chem_load:
             raise Exception("SNEC chem-data has not been created.")
         if self.nzon != len(data):
-            raise ValueError("The data(len={}) should be have the same nzon={} as SNEC. ".format(len(data), self.nzon))
+            raise ValueError(f"The data(len={len(data)}) should be have the same nzon={self.nzon} as SNEC. ")
         self._chem[el] = data
 
     def load_chem(self, fname):
@@ -218,15 +216,15 @@ class Snec:
         with open(fname, 'w') as f:
             # write nzon nElements
             if is_header:
-                f.write('{:d} {:d}\n'.format(self.nzon, len(snec_elements)))
-                f.write('{}\n'.format(snec_elements_A_str))
-                f.write('{}\n'.format(snec_elements_Z_str))
+                f.write(f'{self.nzon:d} {len(snec_elements):d}\n')
+                f.write(f'{snec_elements_A_str}\n')
+                f.write(f'{snec_elements_Z_str}\n')
 
             for i in range(self.nzon):
-                s = '{:.5e} {:.5e}'.format(self.pmass[i], self.pradius[i])
+                s = f'{self.pmass[i]:.5e} {self.pradius[i]:.5e}'
                 for el in snec_elements:
-                    s += ' {:.5e}'.format(self.el(el)[i])
-                f.write('{}\n'.format(s))
+                    s += f' {self.el(el)[i]:.5e}'
+                f.write(f'{s}\n')
         return os.path.isfile(fname)
 
     # Plotting
