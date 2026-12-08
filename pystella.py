@@ -6,6 +6,7 @@ import multiprocessing as mp
 import os
 import readline
 import subprocess
+import re
 
 # import shlex
 from cmd import Cmd
@@ -408,18 +409,41 @@ class Color:
     RESET = '\033[0m'  # Обязательно для сброса цвета
 
 
+# def fix_readline_ansi(text: str) -> str:
+#     # Находит все ANSI escape-последовательности и оборачивает их в \x01...\x02
+#     ansi_escape = re.compile(r'(\x1b\[[0-9;]*[mK])')
+#     return ansi_escape.sub(r'\x01\1\x02', text)
+
+
+def fix_readline_ansi(text: str) -> str:
+    ansi_escape = re.compile(r'(\x1b\[[0-9;]*[mK])')
+    return ansi_escape.sub(lambda m: f'\x01{m.group(1)}\x02', text)
+
+
 if __name__ == '__main__':
     # mp.set_start_method('spawn')
     from rich.console import Console
+
     console = Console()
     with console.capture() as capture:
         console.print("[bold green]pystella[/] [magenta]>[/]", end="")
-    ansi_prompt = capture.get()
+    
+    # Оборачиваем ТОЛЬКО цветовые коды, оставляя текст видимым для readline
+    clean_prompt = fix_readline_ansi(capture.get())
 
     prompt = MyPrompt()
-    prompt.prompt = f"\x01{ansi_prompt}\x02 "
+    prompt.prompt = f"{clean_prompt} "
+    prompt.cmdloop('Let\'s study a supernova ... \n type "help" for help ')
+
+    # # console = Console()
+    # # with console.capture() as capture:
+    # #     console.print("[bold green]pystella[/] [magenta]>[/]", end="")
+    # # ansi_prompt = capture.get()
+
+    # prompt = MyPrompt()
+    # prompt.prompt = f"\x01{ansi_prompt}\x02 "
     # prompt.prompt = f'\x01{Color.MAG}\x02pystella>\x01{Color.RESET}\x02'
     # prompt.prompt = '\x01\u001b[35m\x02' + 'pystella>' + '\x01\u001b\033[0m\x02'
     # prompt.prompt = '\x1b[1;35;47m' + 'pystella>' + '\x1b[0m'
     # prompt.prompt = "pystella>"
-    prompt.cmdloop('Let''s study a supernova ... \n type "help" for help ')
+    # prompt.cmdloop('Let''s study a supernova ... \n type "help" for help ')
